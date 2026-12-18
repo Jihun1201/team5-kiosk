@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오후커피 · 주문 관리</title>
 <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+<script defer src="/manage.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -31,9 +32,41 @@
 <div id="error" role="alert"></div><button class="primary" id="btnLogin">로그인</button>
 </form></section>
 <section id="manage" hidden>
+<nav id="sections" aria-label="점주 업무"><button data-pane="ordersPane" aria-pressed="true">주문 관리</button><button data-pane="menuPane">메뉴 관리</button><button data-pane="salesPane">매출 통계</button></nav>
+<section id="ordersPane">
 <div class="bar heading"><h1 id="lblTitle">주문 관리</h1><span id="stamp"></span><button id="reload">↻ &nbsp;새로고침</button></div>
 <nav id="selectStatus" aria-label="주문 상태 필터"></nav>
 <div class="list"><table id="orderTable"><thead><tr><th>주문번호</th><th>주문 시각</th><th>메뉴</th><th>수량</th><th>이용</th><th>상태</th><th>상태 변경</th></tr></thead><tbody></tbody></table></div>
 <p id="empty" hidden>해당하는 주문이 없습니다.</p>
 <div id="notice" role="status"></div></section>
+<section id="menuPane" hidden>
+<div class="bar heading"><h1>메뉴 관리</h1><button id="addMenu" class="primary">＋ 메뉴 등록</button></div>
+<div class="bar tools"><input type="search" id="findMenu" placeholder="이름 또는 분류 검색" aria-label="메뉴 검색"><span id="menuCount"></span><button id="refreshMenu">목록 갱신</button></div>
+<p id="menuNote" role="status"></p>
+<div class="list"><table><thead><tr><th>메뉴 / 분류</th><th>기본가</th><th>옵션과 키워드</th><th>판매 상태</th><th>관리</th></tr></thead><tbody id="menuRows"></tbody></table></div>
+<dialog id="editor"><form id="editMenu">
+<h2 id="editTitle">메뉴 등록</h2>
+<label>메뉴 이름<input name="name" required maxlength="60" placeholder="예) 유자차"></label>
+<div class="bar"><label>카테고리<input name="category" list="categories" required maxlength="20"></label>
+<datalist id="categories"></datalist>
+<label>가격 (원)<input name="price" type="number" required min="1" max="99999"></label></div>
+<p id="priceGroup"></p>
+<label>추천 키워드 (쉼표로 구분)<input name="keywords" required maxlength="120" placeholder="상큼한, 달콤한, 카페인 없음"></label>
+<p>아이스 · 레귤러 · 단품은 기본으로 제공합니다.</p>
+<div class="bar checks"><label><input type="checkbox" name="hot" checked> 핫</label><label><input type="checkbox" name="large" checked> 라지</label><label><input type="checkbox" name="cookie" checked> 쿠키 세트</label><label><input type="checkbox" name="sold"> 품절</label></div>
+<p id="editError" role="alert"></p><div class="bar"><button type="button" id="cancelEdit">취소</button><button class="primary" id="saveMenu">저장</button></div>
+</form></dialog>
+</section>
+<section id="salesPane" hidden>
+<div class="bar heading"><h1>매출 통계</h1></div>
+<form id="salesForm" class="bar tools">
+<select id="period" aria-label="조회 기준"><option value="day">일별</option><option value="month">월별</option></select>
+<input id="salesDate" aria-label="조회 기간" type="date" required><button class="primary">조회</button></form>
+<p>결제 승인 시점 기준 · 옵션 금액 포함 · 결제 기록 없는 초기 주문 7건 제외</p>
+<p id="salesNote" role="status"></p>
+<div id="stats" hidden>
+<div class="metrics"><div>매출 합계<strong id="revenue"></strong></div><div>결제 건수<strong id="paidCount"></strong></div><div>판매 수량<strong id="soldCups"></strong></div></div>
+<button id="breakdown" aria-expanded="false">메뉴별 판매량 보기</button>
+<div id="salesDetails" class="list" hidden><table><thead><tr><th>메뉴 번호</th><th>판매 당시 메뉴명</th><th>판매 수량</th><th>매출액</th></tr></thead><tbody id="salesRows"></tbody></table></div>
+</div></section></section>
 </main></body></html>

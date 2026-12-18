@@ -38,7 +38,7 @@ function screen(id) {
 function drink(id) {
   const colors=['','61301f','ba8055','dfa364','794335','ac663c','729346','8c4930','817274',
     'f27551','eebf32','84b74d','ec6972','fbad32','8076b5'];
-  const c='#'+colors[id],fruit=id>=9;
+  const c='#'+(colors[id]||colors[1+(id%14)]),fruit=id>=9;
   const ice=Array.from({length:6},(_,i)=>{
     const x=77+24*(i%3),y=52+Math.floor(i/3)*27;
     return '<rect x="'+x+'" y="'+y+'" width="21" height="22" rx="5" fill="#fff" opacity=".36" transform="rotate('+((i*17)%40-20)+' '+x+' '+y+')"/>';
@@ -74,12 +74,16 @@ const MenuView={
     $('#cats').replaceChildren(...cats.map(c=>button(c,()=>this.onSelectCategory(c))));
   },
   onSelectCategory(category) {
+    this.category=category;
     generation++;
     $('#finder').hidden=true;
     for(const b of $('#cats').children)b.setAttribute('aria-pressed',String(b.textContent===category));
     this.showMenus(state.menu.filter(m=>category==='전체'||m.category===category));
   },
   showMenus(list) {
+    if(!state.menu.length) {
+      $('#grid').textContent='현재 등록된 메뉴가 없습니다.';return;
+    }
     $('#grid').replaceChildren(...list.map(m=>{
       const card=button('',()=>this.onSelectMenu(m));
       card.className='card';card.disabled=m.sold;
@@ -96,13 +100,17 @@ const MenuView={
     $('#detail').innerHTML='<p>'+won(m.price)+' &nbsp; '+escapeText(m.keywords.join(' · '))+'</p>';
     $('#temps').innerHTML='<label><input type="radio" name="temp" value="ice" checked> 아이스</label>'+
       (m.hot?'<label><input type="radio" name="temp" value="hot"> 핫</label>':'');
+    for(const [key,allowed] of [['size',m.large],['set',m.cookie]]) {
+      const option=$('#pick').elements[key][1];
+      option.disabled=!allowed;option.parentElement.hidden=!allowed;
+    }
     this.update(0);$('#options').showModal();
   },
   update(delta) {
     this.qty=Math.min(20,Math.max(1,this.qty+delta));
     const {temp,size,set}=$('#pick').elements;
     const unit=this.current.price+(size.value==='L'?700:0)+(set.value==='1'?1500:0);
-    this.item={id:this.current.id,name:this.current.name,unit,qty:this.qty,temp:temp.value,
+    this.item={id:this.current.id,rev:this.current.rev,name:this.current.name,unit,qty:this.qty,temp:temp.value,
       size:size.value,set:set.value,options:[temp.value==='hot'?'핫':'아이스',size.value==='L'?'라지':'레귤러',
       set.value==='1'?'쿠키 세트':'단품'].join(' · ')};
     $('#qty').textContent=this.qty;$('#less').disabled=this.qty===1;$('#more').disabled=this.qty===20;
@@ -184,7 +192,7 @@ const PaymentView={
     if(state.busy||!state.cart.length)return;
     state.busy=true;
     const key=state.key??=crypto.randomUUID();
-    const items=state.cart.map(i=>[i.id,i.qty,i.temp,i.size,i.set].join(',')).join(';');
+    const items=state.cart.map(i=>[i.id,i.qty,i.temp,i.size,i.set,i.rev].join(',')).join(';');
     $('#pay').querySelectorAll('button,select').forEach(b=>b.disabled=true);
     $('#failure').textContent='승인 요청 중입니다.';
     try {
@@ -214,6 +222,40 @@ const TicketView={
   }
 };
 $('#art').innerHTML=drink(3);
+// 메뉴가 변경된 경우에만 화면을 갱신한다. 변경된 항목을 임의의 가격으로 결제하지 않는다.
+let syncing=false;
+async function refreshMenu() {
+  if(syncing||state.busy||$('#shop').hidden||$('#timeout').open)return;
+  syncing=true;
+  try {
+    const next=await api('menu');
+    if(state.busy||$('#shop').hidden||JSON.stringify(next)===JSON.stringify(state.menu))return;
+    const changed=id=>state.menu.find(m=>m.id===id)?.rev!==next.find(m=>m.id===id)?.rev;
+    const affected=state.cart.some(item=>changed(item.id));
+    const editing=$('#options').open && changed(MenuView.current.id);
+    if(editing)$('#options').close();
+    if(affected) {
+      $('#pay').close();
+      state.cart=state.cart.filter(item=>!changed(item.id));
+      CartView.draw();
+    }
+    state.menu=next;
+    state.keys=new Set([...state.keys].filter(k=>next.some(m=>m.keywords.includes(k))));
+    MenuView.showCategories();
+    if($('#finder').hidden) {
+      const cat=MenuView.category;
+      MenuView.onSelectCategory(next.some(m=>m.category===cat)?cat:'전체');
+    } else {
+      RecommendView.moveToRecommendView();
+      if(state.keys.size)RecommendView.onClickRecommend();
+    }
+    toast(affected?'변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.':
+      editing?'옵션이 변경되었습니다. 다시 선택해 주세요.':'최신 메뉴로 갱신했습니다.');
+  } catch { /* 연결을 복구하면 다음 주기에 다시 조회한다. */ }
+  finally { syncing=false; }
+}
+setInterval(refreshMenu,3000);
+window.addEventListener('focus',refreshMenu);
 $('#dine').onclick=()=>StartView.onSelectDiningType('매장');
 $('#take').onclick=()=>StartView.onSelectDiningType('포장');
 $('#home').onclick=()=>{if(!state.cart.length||confirm('현재 주문을 취소하고 처음으로 돌아갈까요?'))location.reload();};

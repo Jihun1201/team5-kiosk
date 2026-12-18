@@ -17,6 +17,7 @@ const AdminLoginView = {
     catch (e) { this.showLoginView(); if (e instanceof TypeError) $('#error').textContent = message(e); }
   },
   showLoginView() {
+    document.dispatchEvent(new Event('admin-reset'));
     $('#manage').hidden = $('#logout').hidden = true;
     $('#login').hidden = false;
     $('#loginForm').reset();

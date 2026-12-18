@@ -30,6 +30,33 @@ td:last-child,th:last-child{text-align:center}td:last-child{color:#687971}
 #orderTable td div span{display:block;color:#52645b;font-size:13px;font-weight:400}
 #orderTable td div+div{margin-top:5px}
 .paid{font-size:13px;color:var(--green)}
+#sections{margin-top:24px;border-bottom:1px solid var(--edge);padding-bottom:16px}
+#sections button{border-radius:9px}
+.heading #addMenu{margin-left:auto}
+.tools{padding:0;flex-wrap:wrap}
+.tools input{width:min(260px,100%);height:44px}
+.tools select{font:inherit;background:white;color:inherit;border-radius:8px;border:1px solid #ccd8d2;padding:10px}
+#menuRows span{display:block;color:#61736c;font-size:13px;font-weight:400;white-space:normal;max-width:360px;overflow-wrap:anywhere}
+#menuRows td:first-child{max-width:230px;white-space:normal;overflow-wrap:anywhere}
+#menuRows button{padding:7px 13px;margin:2px}
+#menuRows .danger,#editError{color:#a33c23}
+#editor{width:min(510px,96%);border:0;border-radius:18px;color:inherit;padding:0}
+#editor::backdrop{background:#0a2622a1}
+#editMenu{padding:25px}
+#editMenu h2{margin:0}
+#editMenu label{margin:10px 0 0;flex:1}
+#editMenu input{margin-top:5px;height:44px}
+#editMenu .checks{flex-wrap:wrap;gap:10px}
+#editMenu .checks label{flex:auto;white-space:nowrap;margin:0}
+#editMenu input[type=checkbox]{margin:0;width:17px;height:17px;display:inline;vertical-align:middle;accent-color:var(--green)}
+#editMenu button{flex:1}
+.metrics{display:grid;grid-template-columns:2fr 1fr 1fr;gap:15px;margin:22px 0}
+.metrics div{background:white;border:1px solid var(--edge);border-radius:16px;padding:24px}
+.metrics div:first-child{color:white;background:var(--green)}
+.metrics strong{display:block;font-size:29px;margin-top:8px;overflow-wrap:anywhere}
+#salesRows td:last-child{text-align:right;font-weight:bold;color:var(--green)}
+#salesNote,#menuNote{color:var(--green);font-weight:bold}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}.metrics div:first-child{grid-column:1/-1}.metrics div{padding:16px}.metrics strong{font-size:23px}.tools{gap:7px}.tools input{width:175px}#sections button{padding:9px 12px}}
 @media(max-width:540px){.brand+.sub{display:none}}
 @media(max-width:740px){#login{display:block;margin:5vh auto}.poster,#stamp{display:none}form{padding:40px 8%}#reload{margin-left:auto}nav button{padding:8px 11px}.sub{font-size:12px}.brand{font-size:18px}.bar{gap:8px}#logout{padding:9px}h1{font-size:26px}}
 
