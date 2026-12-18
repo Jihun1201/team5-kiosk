@@ -25,3 +25,38 @@ FROM (VALUES
 ) AS sample(id,item,qty,kind,mins,stage)
 WHERE NOT EXISTS (SELECT 1 FROM orders WHERE order_id = id);
 
+-- Existing 101–107 orders keep their timestamps, status and owner.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS total INT DEFAULT 0 NOT NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS method VARCHAR(12);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS ticket VARCHAR(36);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS request_hash VARCHAR(64);
+CREATE UNIQUE INDEX IF NOT EXISTS unique_ticket ON orders(ticket);
+CREATE SEQUENCE IF NOT EXISTS order_number START WITH 108;
+CREATE TABLE IF NOT EXISTS menus (
+  menu_id INT PRIMARY KEY, name VARCHAR(60) UNIQUE NOT NULL,
+  category VARCHAR(20) NOT NULL, price INT NOT NULL CHECK(price > 0),
+  keywords VARCHAR(120) NOT NULL, hot BOOLEAN NOT NULL, sold_out BOOLEAN NOT NULL
+);
+INSERT INTO menus SELECT * FROM (VALUES
+  (1,'아메리카노','커피',3200,'깔끔한,쌉쌀한,카페인',TRUE,FALSE),
+  (2,'카페 라떼','커피',4000,'부드러운,고소한,카페인',TRUE,FALSE),
+  (3,'바닐라 라떼','커피',4600,'달콤한,부드러운,카페인',TRUE,FALSE),
+  (4,'카페 모카','커피',4800,'달콤한,쌉쌀한,카페인',TRUE,FALSE),
+  (5,'헤이즐넛 라떼','커피',4700,'고소한,달콤한,카페인',TRUE,FALSE),
+  (6,'말차 라떼','라떼',4900,'쌉쌀한,부드러운,카페인',TRUE,FALSE),
+  (7,'초코 라떼','라떼',4200,'달콤한,부드러운,카페인',TRUE,FALSE),
+  (8,'흑임자 라떼','라떼',5100,'고소한,부드러운,카페인 없음',TRUE,FALSE),
+  (9,'자몽 에이드','에이드',4500,'상큼한,쌉쌀한,카페인 없음',FALSE,FALSE),
+  (10,'레몬 에이드','에이드',3900,'상큼한,깔끔한,카페인 없음',FALSE,FALSE),
+  (11,'청포도 에이드','에이드',4800,'상큼한,달콤한,카페인 없음',FALSE,FALSE),
+  (12,'딸기 스무디','스무디',5300,'상큼한,달콤한,부드러운,카페인 없음',FALSE,FALSE),
+  (13,'망고 스무디','스무디',5400,'달콤한,부드러운,카페인 없음',FALSE,FALSE),
+  (14,'블루베리 스무디','스무디',5500,'상큼한,달콤한,카페인 없음',FALSE,TRUE)
+) AS m(id,n,c,p,k,h,s) WHERE NOT EXISTS(SELECT 1 FROM menus WHERE menu_id=m.id);
+CREATE TABLE IF NOT EXISTS order_items (
+  order_id INT REFERENCES orders(order_id), line_no INT,
+  menu_id INT NOT NULL REFERENCES menus(menu_id), name VARCHAR(60) NOT NULL,
+  options VARCHAR(120) NOT NULL, qty INT NOT NULL CHECK(qty BETWEEN 1 AND 20),
+  unit_price INT NOT NULL CHECK(unit_price > 0), PRIMARY KEY(order_id,line_no)
+);
+

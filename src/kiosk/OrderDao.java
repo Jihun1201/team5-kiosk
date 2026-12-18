@@ -6,6 +6,21 @@ import java.time.LocalDateTime;
 
 /** 주문 데이터 접근. 화면에서 읽었던 상태를 갱신 조건으로 사용한다. */
 public record OrderDao(Database db) {
+    /** 기존 시연 주문과 새 결제 상세의 음료별 판매 잔 수를 중복 없이 합산한다. */
+    public Map<Integer,Integer> findSalesByMenuIds(List<Integer> ids) throws SQLException {
+        var result = new HashMap<Integer,Integer>();
+        try (var c=db.open(); var s=c.createStatement(); var rs=s.executeQuery("""
+                SELECT menu_id, SUM(qty) FROM (
+                  SELECT menu_id, qty FROM order_items
+                  UNION ALL
+                  SELECT m.menu_id, o.quantity FROM orders o JOIN menus m
+                    ON m.name=REPLACE(o.menu,'아이스 ','') WHERE o.ticket IS NULL
+                ) totals GROUP BY menu_id""")) {
+            while(rs.next()) if(ids.contains(rs.getInt(1))) result.put(rs.getInt(1),rs.getInt(2));
+        }
+        return result;
+    }
+
     /** 최근 접수 순서로 모든 주문을 반환한다. */
     public List<OrderDto> findAll() throws SQLException {
         var result = new ArrayList<OrderDto>();
