@@ -4,14 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오후커피 · 주문하기</title>
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/shop.css">
-<script defer src="/shop.js"></script>
+<link rel="stylesheet" href="/access.css">
+<script defer src="/access.js"></script><script defer src="/shop.js"></script>
 </head>
 <body>
 <header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h23v11a11.5 11.5 0 0 1-23 0Zm23 2h3a6 6 0 0 1 0 12h-3M3 36h29M11 3v4m7-4v4"/></svg>오후커피</div>
 <span class="sub">오후커피 5호점</span><button id="home" hidden>처음으로</button>
 <a id="admin" href="/admin" target="_blank" rel="noopener">관리자 ↗</a>
-</div></header>
+</div>
+<div class="wrap preferences" role="group" aria-label="이용 환경 설정">
+<div class="languages"><button id="ko" lang="ko" aria-pressed="true">한국어</button><button id="en" lang="en" aria-pressed="false">English</button></div>
+<button id="easy" aria-pressed="false"><b aria-hidden="true">Aa</b> 쉬운 모드 <span>꺼짐</span></button>
+<button id="voice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg> 음성 안내 <span>꺼짐</span></button>
+<button type="button" class="replay" hidden>다시 듣기</button>
+</div>
+<p id="voiceNotice" class="wrap" role="status" hidden></p></header>
 <main class="wrap">
 <section id="welcome">
 <div id="art" aria-hidden="true"></div>
@@ -20,7 +28,7 @@
 <div class="choices"><button class="primary" id="dine">매장에서 먹기</button><button id="take">포장하기</button></div>
 </div></section>
 <section id="shop" hidden>
-<div class="bar title"><h1>메뉴 선택</h1><span id="type"></span><button id="suggest">✦ &nbsp; 취향으로 추천받기</button></div>
+<div class="bar title"><h1>메뉴 선택</h1><span id="type"></span><button id="suggest"><span aria-hidden="true">✦</span> 취향으로 추천받기</button></div>
 <div class="columns">
 <div><nav id="cats" aria-label="카테고리"></nav>
 <section id="finder" hidden>
@@ -38,7 +46,7 @@
 <button id="jump" class="primary" hidden></button>
 </section>
 <section id="ticket" hidden>
-<small>OHU COFFEE &nbsp; / &nbsp; 모의 결제 완료</small>
+<small>OHU COFFEE &nbsp; / &nbsp; <span>모의 결제 완료</span></small>
 <h1>주문번호 <strong id="num"></strong></h1>
 <h2 id="progress"></h2><p id="ahead" role="status"></p><button id="check">상태 새로고침</button>
 <hr><h3>영수증을 받으시겠어요?</h3>
@@ -48,6 +56,7 @@
 </main>
 <dialog id="options"><form id="pick">
 <div class="bar"><h2 id="name"></h2><button type="button" data-close aria-label="닫기">✕</button></div>
+<div class="speechTools" hidden><button type="button" class="replay">다시 듣기</button><button type="button" class="mute">안내 끄기</button></div>
 <div id="detail"></div>
 <fieldset><legend>온도</legend><div id="temps" class="choices"></div></fieldset>
 <fieldset><legend>크기</legend><div class="choices">
@@ -59,6 +68,7 @@
 <div class="bar"><b>수량</b><div id="counter" class="bar"><button type="button" id="less" aria-label="수량 감소">−</button><strong id="qty">1</strong><button type="button" id="more" aria-label="수량 증가">+</button></div></div>
 <button class="primary wide" id="add">담기</button></form></dialog>
 <dialog id="pay"><div class="bar"><h2>주문 확인</h2><button data-close aria-label="닫기">✕</button></div>
+<div class="speechTools" hidden><button type="button" class="replay">다시 듣기</button><button type="button" class="mute">안내 끄기</button></div>
 <div id="bill"></div><h3>결제 수단</h3><div class="choices" id="methods"></div>
 <label for="mode">모의 결제 응답</label>
 <select id="mode"><option value="ok">승인</option><option value="reject">거절</option><option value="error">서비스 장애</option></select>

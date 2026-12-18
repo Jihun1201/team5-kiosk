@@ -1,12 +1,12 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
-const won=n=>n.toLocaleString('ko-KR')+'원';
+const won=n=>pack.language==='en'?'₩'+n.toLocaleString('en-US'):n.toLocaleString('ko-KR')+'원';
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const state={menu:[],cart:[],keys:new Set(),range:'all',method:'card',busy:false,type:'',key:null};
 const total=()=>state.cart.reduce((n,line)=>n+line.unit*line.qty,0);
 let toastTimer, lastAction=Date.now(), poll, generation=0;
 function toast(text) {
-  $('#toast').textContent=text; $('#toast').hidden=false;
+  VoiceGuide.say(text);$('#toast').textContent=text; $('#toast').hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('#toast').hidden=true,2600);
 }
 async function api(path,data) {
@@ -14,13 +14,13 @@ async function api(path,data) {
   try {
     r=await fetch('/api/'+path,{signal:AbortSignal.timeout(9000),...(data?{
       method:'POST',headers:{'X-Kiosk':'1'},body:new URLSearchParams(data)}:{})});
-  } catch { throw new Error('서버 연결을 확인하고 다시 시도해 주세요.'); }
-  if(!r.ok) throw new Error(await r.text());
+  } catch { throw new Error(t('서버 연결을 확인하고 다시 시도해 주세요.')); }
+  if(!r.ok) throw new Error(t(await r.text()));
   return r.json();
 }
 function button(text,onClick,active) {
   const b=document.createElement('button');
-  b.textContent=text; b.onclick=onClick;
+  b.textContent=t(text); b.onclick=onClick;
   if(active!==undefined)b.setAttribute('aria-pressed',String(active));
   return b;
 }
@@ -63,48 +63,52 @@ const StartView={
     if(state.busy)return;
     state.busy=true;
     try {
-      state.menu=await api('menu'); state.type=type; $('#type').textContent=type;
-      MenuView.showCategories(); MenuView.onSelectCategory('전체'); CartView.draw(); screen('shop');
+      $('#toast').textContent=t('메뉴를 불러오는 중입니다.');$('#toast').hidden=false;
+      state.menu=await api('menu'); $('#toast').hidden=true;state.type=type; $('#type').textContent=t(type);
+      MenuView.showCategories(); MenuView.onSelectCategory('전체'); CartView.draw(); screen('shop');VoiceGuide.repeat();
     } catch(e){toast(e.message);} finally {state.busy=false;}
   }
 };
 const MenuView={
   showCategories() {
     const cats=['전체',...new Set(state.menu.map(m=>m.category))];
-    $('#cats').replaceChildren(...cats.map(c=>button(c,()=>this.onSelectCategory(c))));
+    $('#cats').replaceChildren(...cats.map(c=>{
+      const tab=button(c,()=>{this.onSelectCategory(c);VoiceGuide.say(t(c));});
+      tab.dataset.category=c;return tab;
+    }));
   },
   onSelectCategory(category) {
     this.category=category;
     generation++;
     $('#finder').hidden=true;
-    for(const b of $('#cats').children)b.setAttribute('aria-pressed',String(b.textContent===category));
+    for(const b of $('#cats').children)b.setAttribute('aria-pressed',String(b.dataset.category===category));
     this.showMenus(state.menu.filter(m=>category==='전체'||m.category===category));
   },
   showMenus(list) {
     if(!state.menu.length) {
-      $('#grid').textContent='현재 등록된 메뉴가 없습니다.';return;
+      $('#grid').textContent=t('현재 등록된 메뉴가 없습니다.');return;
     }
     $('#grid').replaceChildren(...list.map(m=>{
       const card=button('',()=>this.onSelectMenu(m));
       card.className='card';card.disabled=m.sold;
-      const reason=m.matches?'일치 · '+m.matches.join(' · '):m.hot?'ICE / HOT':'ICE ONLY';
-      card.innerHTML=drink(m.id)+'<div class="copy"><strong>'+escapeText(m.name)+'</strong><b>'+
-          (m.sold?'품절':won(m.price))+'</b><small>'+escapeText(reason)+'</small></div>';
+      const reason=m.matches?t('일치')+' · '+m.matches.map(k=>t(k)).join(' · '):m.hot?'ICE / HOT':'ICE ONLY';
+      card.innerHTML=drink(m.id)+'<div class="copy"><strong>'+escapeText(t(m.name))+'</strong><b>'+
+          (m.sold?t('품절'):won(m.price))+'</b><small>'+escapeText(reason)+'</small></div>';
       return card;
     }));
   },
   onSelectMenu(m) {
     if(m.sold)return;
     this.current=m;this.qty=1;$('#pick').reset();
-    $('#name').textContent=m.name;
-    $('#detail').innerHTML='<p>'+won(m.price)+' &nbsp; '+escapeText(m.keywords.join(' · '))+'</p>';
-    $('#temps').innerHTML='<label><input type="radio" name="temp" value="ice" checked> 아이스</label>'+
-      (m.hot?'<label><input type="radio" name="temp" value="hot"> 핫</label>':'');
+    $('#name').textContent=t(m.name);
+    $('#detail').innerHTML='<p>'+won(m.price)+' &nbsp; '+escapeText(m.keywords.map(k=>t(k)).join(' · '))+'</p>';
+    $('#temps').innerHTML='<label><input type="radio" name="temp" value="ice" checked> '+t('아이스')+'</label>'+
+      (m.hot?'<label><input type="radio" name="temp" value="hot"> '+t('핫')+'</label>':'');
     for(const [key,allowed] of [['size',m.large],['set',m.cookie]]) {
       const option=$('#pick').elements[key][1];
       option.disabled=!allowed;option.parentElement.hidden=!allowed;
     }
-    this.update(0);$('#options').showModal();
+    this.update(0);$('#options').showModal();VoiceGuide.repeat();
   },
   update(delta) {
     this.qty=Math.min(20,Math.max(1,this.qty+delta));
@@ -114,7 +118,8 @@ const MenuView={
       size:size.value,set:set.value,options:[temp.value==='hot'?'핫':'아이스',size.value==='L'?'라지':'레귤러',
       set.value==='1'?'쿠키 세트':'단품'].join(' · ')};
     $('#qty').textContent=this.qty;$('#less').disabled=this.qty===1;$('#more').disabled=this.qty===20;
-    $('#add').textContent=won(unit*this.qty)+' 담기';
+    $('#add').textContent=won(unit*this.qty)+' '+t('담기');
+    if($('#options').open)VoiceGuide.say(translateOptions(this.item.options)+'. '+t('수량')+' '+this.qty+'. '+$('#add').textContent);
   }
 };
 const RecommendView={
@@ -134,13 +139,14 @@ const RecommendView={
   },
   async onClickRecommend() {
     const version=++generation;
-    if(!state.keys.size){$('#advice').textContent='키워드를 하나 이상 골라 주세요.';return;}
-    $('#advice').textContent='추천 음료를 찾고 있어요.';
+    if(!state.keys.size){$('#advice').textContent=t('키워드를 하나 이상 골라 주세요.');VoiceGuide.repeat();return;}
+    $('#advice').textContent=t('추천 음료를 찾고 있어요.');
     try {
       const choices=await api('recommend',{range:state.range,keys:[...state.keys].join(',')});
       if(version!==generation)return;
-      $('#advice').textContent=choices.length?'추천 음료 '+choices.length+'종 · 일치한 키워드를 확인해 보세요.':
-        '조건에 맞는 음료가 없어요. 가격대나 키워드를 바꿔 보세요.';
+      $('#advice').textContent=choices.length?t('추천 음료 {0}종 · 일치한 키워드를 확인해 보세요.',choices.length):
+        t('조건에 맞는 음료가 없어요. 가격대나 키워드를 바꿔 보세요.');
+      VoiceGuide.say($('#advice').textContent);
       MenuView.showMenus(choices.map(c=>({...state.menu.find(m=>m.id===c.id),matches:c.matches})));
     } catch(e){if(version===generation)$('#advice').textContent=e.message;}
   }
@@ -148,45 +154,48 @@ const RecommendView={
 const CartView={
   addItem(item) {
     const old=state.cart.find(l=>l.id===item.id&&l.options===item.options);
-    if(old&&old.qty+item.qty>20){alert('동일한 옵션은 최대 20잔까지 담을 수 있습니다.');return;}
-    if(!old&&state.cart.length>=30){alert('서로 다른 메뉴와 옵션은 30건까지 담을 수 있습니다.');return;}
+    if(old&&old.qty+item.qty>20){alert(t('동일한 옵션은 최대 20잔까지 담을 수 있습니다.'));return;}
+    if(!old&&state.cart.length>=30){alert(t('서로 다른 메뉴와 옵션은 30건까지 담을 수 있습니다.'));return;}
     if(old)old.qty+=item.qty;else state.cart.push(item);
-    $('#options').close();this.draw();toast(item.name+' '+item.qty+'잔을 담았습니다.');
+    $('#options').close();this.draw();toast(t('{0} {1}잔을 담았습니다.',t(item.name),item.qty));
   },
-  draw() {
-    state.key=null;
+  draw(keepKey=false) {
+    if(!keepKey)state.key=null;
     $('#lines').replaceChildren();
-    if(!state.cart.length)$('#lines').innerHTML='<p>원하는 음료를 담아 주세요.</p>';
+    if(!state.cart.length)$('#lines').innerHTML='<p>'+escapeText(t('원하는 음료를 담아 주세요.'))+'</p>';
     state.cart.forEach((item,i)=>{
       const div=document.createElement('div');div.className='item';
-      div.innerHTML='<strong>'+escapeText(item.name)+'</strong><p>'+item.options+'</p>';
+      div.innerHTML='<strong>'+escapeText(t(item.name))+'</strong><p>'+escapeText(translateOptions(item.options))+'</p>';
       const bar=document.createElement('div');bar.className='bar';
       const dec=button('−',()=>{item.qty--;this.draw();}),inc=button('+',()=>{item.qty++;this.draw();});
       dec.disabled=item.qty<=1;inc.disabled=item.qty>=20;
       const remove=button('삭제',()=>{state.cart.splice(i,1);this.draw();});remove.className='remove';
       const sum=document.createElement('b');sum.textContent=won(item.qty*item.unit);
+      dec.setAttribute('aria-label',t(item.name)+' '+t('수량 감소'));
+      inc.setAttribute('aria-label',t(item.name)+' '+t('수량 증가'));
       bar.append(dec,String(item.qty),inc,remove,sum);div.append(bar);$('#lines').append(div);
     });
     const n=state.cart.reduce((s,i)=>s+i.qty,0);
     $('#count').textContent=n;$('#total').textContent=won(total());
     $('#checkout').disabled=$('#clear').disabled=!n;
-    $('#jump').hidden=!n;$('#jump').textContent='장바구니 '+n+'잔 · '+won(total());
+    $('#jump').hidden=!n;$('#jump').textContent=t('장바구니 {0}잔 · {1}',n,won(total()));
+    if(!keepKey&&!$('#shop').hidden&&!$('#options').open)VoiceGuide.say($('#jump').textContent);
   }
 };
 function bill(items,amount) {
-  return items.map(i=>'<div class="item"><b>'+escapeText(i.name)+' × '+i.qty+' · '+won(i.unit*i.qty)+
-      '</b><p>'+escapeText(i.options)+'</p></div>').join('')+'<div class="bar sum">합계<strong>'+won(amount)+'</strong></div>';
+  return items.map(i=>'<div class="item"><b>'+escapeText(t(i.name))+' × '+i.qty+' · '+won(i.unit*i.qty)+
+      '</b><p>'+escapeText(translateOptions(i.options))+'</p></div>').join('')+'<div class="bar sum">'+t('합계')+'<strong>'+won(amount)+'</strong></div>';
 }
 const PaymentView={
   open() {
     if(!state.cart.length)return;
-    $('#bill').innerHTML='<h3>'+state.type+' 주문</h3>'+bill(state.cart,total());
+    $('#bill').innerHTML='<h3>'+t('{0} 주문',t(state.type))+'</h3>'+bill(state.cart,total());
     $('#mode').value='ok';$('#failure').textContent='';this.methods();
-    $('#confirm').textContent=won(total())+' 모의 결제';$('#pay').showModal();
+    $('#confirm').textContent=won(total())+' '+t('모의 결제');$('#pay').showModal();VoiceGuide.repeat();
   },
   methods() {
     choose('#methods',{card:'신용·체크카드',pay:'간편결제'},state.method,
-      method=>{state.method=method;this.methods();});
+      method=>{state.method=method;this.methods();VoiceGuide.say($('#methods [aria-pressed=true]').textContent);});
   },
   async pay() {
     if(state.busy||!state.cart.length)return;
@@ -194,33 +203,36 @@ const PaymentView={
     const key=state.key??=crypto.randomUUID();
     const items=state.cart.map(i=>[i.id,i.qty,i.temp,i.size,i.set,i.rev].join(',')).join(';');
     $('#pay').querySelectorAll('button,select').forEach(b=>b.disabled=true);
-    $('#failure').textContent='승인 요청 중입니다.';
+    $('#failure').textContent=t('승인 요청 중입니다.');
     try {
       const data=await api('checkout',{key,items,type:state.type,method:state.method,amount:total(),mode:$('#mode').value});
       $('#pay').close();state.cart=[];generation++;
       TicketView.show(data);
-    } catch(e) { $('#failure').textContent=e.message; }
+    } catch(e) { $('#failure').textContent=e.message;VoiceGuide.say(e.message); }
     finally {state.busy=false;$('#pay').querySelectorAll('button,select').forEach(b=>b.disabled=false);}
   }
 };
 const TicketView={
-  show(t) {
-    screen('ticket');$('#num').textContent='#'+t.id;
-    $('#receipt').innerHTML='<h2>오후커피 · 모의 영수증 #'+t.id+'</h2><p>'+t.type+' · '+
-      (t.method==='card'?'신용·체크카드':'간편결제')+'</p>'+bill(t.items,t.total)+'<button id="print">영수증 인쇄</button>';
-    $('#print').onclick=()=>window.print();this.update(t);
-    if(t.status!=='완료')poll=setInterval(()=>this.refresh(),3000);
+  show(ticket) {
+    clearInterval(poll);screen('ticket');$('#num').textContent='#'+ticket.id;
+    $('#receipt').innerHTML='<h2>'+t('오후커피 · 모의 영수증')+' #'+ticket.id+'</h2><p>'+t(ticket.type)+' · '+
+      t(ticket.method==='card'?'신용·체크카드':'간편결제')+'</p>'+bill(ticket.items,ticket.total)+'<button id="print">'+t('영수증 인쇄')+'</button>';
+    $('#print').onclick=()=>window.print();this.update(ticket);
+    if(ticket.status!=='완료')poll=setInterval(()=>this.refresh(),3000);
   },
-  update(t) {
-    $('#progress').textContent=t.status==='완료'?'준비 완료 · 음료를 받아 주세요':t.status==='준비중'?'음료를 준비하고 있어요':'주문이 접수됐어요';
-    $('#ahead').textContent='앞선 주문 '+t.ahead+'건 · 대기 음료 '+t.cups+'잔';
-    if(t.status==='완료')clearInterval(poll);
+  update(ticket) {
+    const changed=!this.latest||this.latest.status!==ticket.status;this.latest=ticket;
+    $('#progress').textContent=t(ticket.status==='완료'?'준비 완료 · 음료를 받아 주세요':ticket.status==='준비중'?'음료를 준비하고 있어요':'주문이 접수됐어요');
+    $('#ahead').textContent=t('앞선 주문 {0}건 · 대기 음료 {1}잔',ticket.ahead,ticket.cups);
+    if(changed&&!$('#timeout').open)VoiceGuide.repeat();
+    if(ticket.status==='완료')clearInterval(poll);
   },
   async refresh() {
     try { this.update(await api('ticket',{key:state.key})); }
-    catch { $('#ahead').textContent='대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
+    catch { $('#ahead').textContent=t('대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
   }
 };
+SettingsView.init();
 $('#art').innerHTML=drink(3);
 // 메뉴가 변경된 경우에만 화면을 갱신한다. 변경된 항목을 임의의 가격으로 결제하지 않는다.
 let syncing=false;
@@ -249,8 +261,8 @@ async function refreshMenu() {
       RecommendView.moveToRecommendView();
       if(state.keys.size)RecommendView.onClickRecommend();
     }
-    toast(affected?'변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.':
-      editing?'옵션이 변경되었습니다. 다시 선택해 주세요.':'최신 메뉴로 갱신했습니다.');
+    toast(affected?t('변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.'):
+      editing?t('옵션이 변경되었습니다. 다시 선택해 주세요.'):t('최신 메뉴로 갱신했습니다.'));
   } catch { /* 연결을 복구하면 다음 주기에 다시 조회한다. */ }
   finally { syncing=false; }
 }
@@ -261,8 +273,8 @@ if(catalogChannel)catalogChannel.onmessage=refreshMenu;
 window.addEventListener('focus',refreshMenu);
 $('#dine').onclick=()=>StartView.onSelectDiningType('매장');
 $('#take').onclick=()=>StartView.onSelectDiningType('포장');
-$('#home').onclick=()=>{if(!state.cart.length||confirm('현재 주문을 취소하고 처음으로 돌아갈까요?'))location.reload();};
-$('#suggest').onclick=()=>RecommendView.moveToRecommendView();
+$('#home').onclick=()=>{if(!state.cart.length||confirm(t('현재 주문을 취소하고 처음으로 돌아갈까요?')))location.reload();};
+$('#suggest').onclick=()=>{RecommendView.moveToRecommendView();VoiceGuide.repeat();};
 $('#recommend').onclick=()=>RecommendView.onClickRecommend();
 $('#less').onclick=()=>MenuView.update(-1);
 $('#more').onclick=()=>MenuView.update(1);
@@ -273,23 +285,24 @@ $('#jump').onclick=()=>$('#basket').scrollIntoView({behavior:'smooth'});
 $('#checkout').onclick=()=>PaymentView.open();
 $('#confirm').onclick=()=>PaymentView.pay();
 $('#pay').oncancel=e=>{if(state.busy)e.preventDefault();};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('dialog').close();VoiceGuide.repeat();});
 $('#check').onclick=()=>TicketView.refresh();
-$('#yes').onclick=()=>{$('#receipt').hidden=false;};
-$('#no').onclick=()=>{$('#receipt').hidden=true;toast('영수증을 발급하지 않았습니다.');};
+$('#yes').onclick=()=>{$('#receipt').hidden=false;VoiceGuide.repeat();};
+$('#no').onclick=()=>{$('#receipt').hidden=true;toast(t('영수증을 발급하지 않았습니다.'));};
 $('#again').onclick=()=>location.reload();
 for(const event of ['pointerdown','keydown','wheel'])document.addEventListener(event,()=>{
   if(!$('#timeout').open)lastAction=Date.now();
 });
-$('#stay').onclick=()=>{lastAction=Date.now();$('#timeout').close();};
+$('#stay').onclick=()=>{lastAction=Date.now();$('#timeout').close();VoiceGuide.repeat();};
 $('#timeout').oncancel=e=>e.preventDefault();
 setInterval(()=>{
-  if(!$('#welcome').hidden||state.busy)return;
+  if(state.busy)return;
+  if(!$('#welcome').hidden&&!SettingsView.easy&&!VoiceGuide.enabled&&pack.language==='ko')return;
   const left=100-Math.floor((Date.now()-lastAction)/1000);
   if(left<=0)location.reload();
   else if(left<=10){
-    $('#timer').textContent=left+'초 후 처음 화면으로 돌아갑니다.';
-    if(!$('#timeout').open)$('#timeout').showModal();
+    $('#timer').textContent=t('{0}초 후 처음 화면으로 돌아갑니다.',left);
+    if(!$('#timeout').open){$('#timeout').showModal();VoiceGuide.repeat();}
   }
 },500);
 
