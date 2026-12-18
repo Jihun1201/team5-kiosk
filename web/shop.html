@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오후커피 · 주문하기</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/shop.css">
+<script defer src="/shop.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h23v11a11.5 11.5 0 0 1-23 0Zm23 2h3a6 6 0 0 1 0 12h-3M3 36h29M11 3v4m7-4v4"/></svg>오후커피</div>
+<span class="sub">오후커피 5호점</span><button id="home" hidden>처음으로</button>
+<a id="admin" href="/admin" target="_blank" rel="noopener">관리자 ↗</a>
+</div></header>
+<main class="wrap">
+<section id="welcome">
+<div id="art" aria-hidden="true"></div>
+<div class="intro"><small>OHU COFFEE &nbsp; / &nbsp; 05</small><h1>어디에서<br>즐기시겠어요?</h1>
+<p>매장 이용 또는 포장을 선택해 주세요.</p>
+<div class="choices"><button class="primary" id="dine">매장에서 먹기</button><button id="take">포장하기</button></div>
+</div></section>
+<section id="shop" hidden>
+<div class="bar title"><h1>메뉴 선택</h1><span id="type"></span><button id="suggest">✦ &nbsp; 취향으로 추천받기</button></div>
+<div class="columns">
+<div><nav id="cats" aria-label="카테고리"></nav>
+<section id="finder" hidden>
+<h2>어떤 음료를 좋아하세요?</h2>
+<h3>음료 가격대</h3><div id="ranges" class="choices"></div>
+<h3>맛과 특성 <small>여러 개 선택 가능</small></h3><div id="keys" class="choices"></div>
+<button class="primary" id="recommend">추천 보기</button>
+<div id="advice" role="status"></div>
+</section>
+<div id="grid"></div></div>
+<aside id="basket"><div class="bar"><h2>장바구니 <b id="count">0</b></h2><button id="clear">비우기</button></div>
+<div id="lines"></div>
+<div class="bar sum">합계 <strong id="total"></strong></div>
+<button id="checkout" class="primary">결제하기</button></aside></div>
+<button id="jump" class="primary" hidden></button>
+</section>
+<section id="ticket" hidden>
+<small>OHU COFFEE &nbsp; / &nbsp; 모의 결제 완료</small>
+<h1>주문번호 <strong id="num"></strong></h1>
+<h2 id="progress"></h2><p id="ahead" role="status"></p><button id="check">상태 새로고침</button>
+<hr><h3>영수증을 받으시겠어요?</h3>
+<div class="choices"><button id="yes">예, 영수증 보기</button><button id="no">아니요</button></div>
+<div id="receipt" hidden></div><button class="primary" id="again">새 주문 시작</button>
+</section>
+</main>
+<dialog id="options"><form id="pick">
+<div class="bar"><h2 id="name"></h2><button type="button" data-close aria-label="닫기">✕</button></div>
+<div id="detail"></div>
+<fieldset><legend>온도</legend><div id="temps" class="choices"></div></fieldset>
+<fieldset><legend>크기</legend><div class="choices">
+<label><input type="radio" name="size" value="R" checked> 레귤러</label>
+<label><input type="radio" name="size" value="L"> 라지 +700원</label></div></fieldset>
+<fieldset><legend>구성</legend><div class="choices">
+<label><input type="radio" name="set" value="0" checked> 단품</label>
+<label><input type="radio" name="set" value="1"> 쿠키 세트 +1,500원</label></div></fieldset>
+<div class="bar"><b>수량</b><div id="counter" class="bar"><button type="button" id="less" aria-label="수량 감소">−</button><strong id="qty">1</strong><button type="button" id="more" aria-label="수량 증가">+</button></div></div>
+<button class="primary wide" id="add">담기</button></form></dialog>
+<dialog id="pay"><div class="bar"><h2>주문 확인</h2><button data-close aria-label="닫기">✕</button></div>
+<div id="bill"></div><h3>결제 수단</h3><div class="choices" id="methods"></div>
+<label for="mode">모의 결제 응답</label>
+<select id="mode"><option value="ok">승인</option><option value="reject">거절</option><option value="error">서비스 장애</option></select>
+<p>실제 금액은 청구되지 않습니다.</p><div id="failure" role="alert"></div>
+<button id="confirm" class="wide primary">모의 결제</button>
+</dialog>
+<dialog id="timeout"><h2>계속 주문하시겠어요?</h2><p id="timer"></p><button class="primary" id="stay">계속 주문하기</button></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

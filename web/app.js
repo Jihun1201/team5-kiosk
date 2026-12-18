@@ -53,9 +53,10 @@ const OrderManageView = {
     const version = ++this.version;
     const rows = await (await request('orders')).json();
     if (version !== this.version) return false;
+    const changed = JSON.stringify(this.rows) !== JSON.stringify(rows);
     this.rows = rows;
     $('#stamp').textContent = new Date().toLocaleTimeString('ko-KR') + ' 기준';
-    this.showOrderList();
+    if (changed || !$('#selectStatus').childElementCount) this.showOrderList();
     return true;
   },
   showOrderList() {
@@ -73,9 +74,25 @@ const OrderManageView = {
     $('#empty').hidden = by(this.filter).length > 0;
     for (const o of by(this.filter)) {
       const row = body.insertRow();
-      for (const v of ['#' + o.id, o.time.slice(5,16).replace('T',' ').replace('-','/'), o.menu, o.qty, o.type]) {
-        row.insertCell().textContent = v;
+      row.insertCell().textContent = '#' + o.id;
+      row.insertCell().textContent = o.time.slice(5,16).replace('T',' ').replace('-','/');
+      const details = row.insertCell();
+      if (!o.items.length) details.textContent = o.menu;
+      for (const item of o.items) {
+        const line = document.createElement('div'), option = document.createElement('span');
+        line.textContent = item.name + ' × ' + item.qty;
+        option.textContent = item.options + ' · ' + (item.qty*item.unit).toLocaleString('ko-KR') + '원';
+        line.append(option);
+        details.append(line);
       }
+      if (o.method) {
+        const paid = document.createElement('div');
+        paid.className = 'paid';
+        paid.textContent = '모의 ' + (o.method === 'card' ? '카드' : '간편결제') + ' · 합계 ' + o.total.toLocaleString('ko-KR') + '원';
+        details.append(paid);
+      }
+      row.insertCell().textContent = o.qty;
+      row.insertCell().textContent = o.type;
       const badge = document.createElement('span');
       badge.className = 'badge ' + o.status;
       badge.textContent = o.status;
@@ -111,4 +128,13 @@ $('#logout').onclick = async () => {
   catch (e) { $('#notice').textContent = message(e); }
 };
 AdminLoginView.openLoginView();
+// 자동 조회는 현재 필터와 처리 결과를 유지한다.
+let refreshing = false;
+setInterval(async () => {
+  if ($('#manage').hidden || refreshing || $('.btnChangeStatus:disabled')) return;
+  refreshing = true;
+  try { await OrderManageView.onSelectOrderList(); }
+  catch (e) { $('#stamp').textContent = '자동 갱신 지연'; }
+  finally { refreshing = false; }
+}, 3000);
 
