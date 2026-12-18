@@ -1,0 +1,35 @@
+package kiosk;
+
+import java.util.*;
+import java.sql.*;
+import java.time.LocalDateTime;
+
+/** 주문 데이터 접근. 화면에서 읽었던 상태를 갱신 조건으로 사용한다. */
+public record OrderDao(Database db) {
+    /** 최근 접수 순서로 모든 주문을 반환한다. */
+    public List<OrderDto> findAll() throws SQLException {
+        var result = new ArrayList<OrderDto>();
+        try (var conn = db.open(); var st = conn.createStatement();
+             var rs = st.executeQuery("SELECT * FROM orders ORDER BY ordered_at DESC, order_id DESC")) {
+            while (rs.next()) {
+                result.add(new OrderDto(rs.getInt("order_id"), rs.getString("menu"),
+                        rs.getInt("quantity"), rs.getString("dining_type"),
+                        rs.getObject("ordered_at", LocalDateTime.class),
+                        rs.getString("status"), rs.getString("updated_by")));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    /** 조건부 UPDATE로 중복 요청을 거부한다. 상태와 변경자는 함께 저장한다. */
+    boolean updateStatus(int id, String expected, String next, String actor) throws SQLException {
+        try (var conn = db.open(); var ps = conn.prepareStatement(
+                "UPDATE orders SET status=?, updated_by=? WHERE order_id=? AND status=?")) {
+            ps.setString(1, next);
+            ps.setString(2, actor);
+            ps.setInt(3, id);
+            ps.setString(4, expected);
+            return ps.executeUpdate() == 1;
+        }
+    }
+}
