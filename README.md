@@ -34,7 +34,7 @@
 
 ## 시험 및 문서
 
-- test.bat 또는 `kiosk.bat test`로 JUnit 41건을 실행합니다. 메모리 DB를 사용하므로 시연 데이터는 바뀌지 않습니다. KioskTest 14건은 인증·주문, ShopTest 15건은 추천·장바구니·결제·대기, ManagementTest 12건은 메뉴 관리(M01~06), 통계(S01~05), 비로그인 차단(H01)을 검증합니다.
+- test.bat 또는 `kiosk.bat test`로 JUnit 48건을 실행합니다. 메모리 DB를 사용하므로 시연 데이터는 바뀌지 않습니다. KioskTest 14건은 인증·주문, ShopTest 15건은 추천·장바구니·결제·대기, ManagementTest 12건은 메뉴 관리(M01~06), 통계(S01~05), 비로그인 차단(H01)을 검증합니다. AccessTest 7건은 언어 선택, 번역 문구와 HTTP 응답을 검증합니다. 실제 음성 재생은 브라우저에서 확인합니다.
 - `kiosk.bat docs`로 JavaDoc을 생성하고 docs/index.html을 엽니다. 제출 ZIP에는 생성본도 수록했습니다.
 - macOS 또는 Linux에서는 루트에서 아래 명령을 실행합니다.
 
@@ -47,9 +47,17 @@ java -cp 'out:lib/*' kiosk.Server
 
 ## 구조
 
-- web/shop.js는 손님 주문과 메뉴 갱신을 담당합니다. web/app.js는 로그인·주문 관리, web/manage.js는 메뉴 편집과 매출 조회를 담당합니다. 언어·음성 설정은 이번 구현 범위에서 제외했습니다.
+- web/shop.js는 손님 주문과 메뉴 갱신을 담당합니다. web/app.js는 로그인·주문 관리, web/manage.js는 메뉴 편집과 매출 조회를 담당합니다. web/access.js와 access.css는 손님 화면 설정을 담당합니다.
 - src/kiosk의 Server가 정적 파일과 HTTP 요청, 세션을 담당합니다. AdminAuthController, OrderController는 업무 규칙을 적용하고 DAO가 JDBC를 통해 H2를 사용합니다.
 - db/schema.sql에 테이블 정의와 시연 주문을 두었습니다. 점주 비밀번호는 Database.initialize에서 임의 salt와 PBKDF2-HMAC-SHA256으로 처리합니다.
 - GET /api/orders는 목록을 반환합니다. POST /api/login, /api/logout, /api/status는 X-Kiosk 헤더 값 1을 요구합니다. 상태 변경은 id, expected, next를 폼으로 보내며 대상이 없거나 이미 바뀌었으면 409를 반환합니다.
 - 실행에는 별도 DB 설치와 인터넷 연결이 필요 없습니다. lib에 H2 2.3.232(MPL 2.0 또는 EPL 1.0)와 JUnit Platform Console Standalone 1.11.4(EPL 2.0 등)를 포함했습니다. 원본은 [H2](https://github.com/h2database/h2database) 및 [JUnit](https://github.com/junit-team/junit5)에서 확인할 수 있습니다. 각 JAR 내부 라이선스와 고지를 따릅니다.
 
+
+## 손님 화면 설정
+
+- 기본값은 한국어, 일반 화면, 음성 끄기입니다. 설정 없이 매장 또는 포장을 선택해도 됩니다.
+- 한국어와 English를 전환해도 장바구니와 주문은 유지됩니다. 기본 메뉴와 주문 안내는 web/english.txt를 사용합니다. 번역이 없는 새 메뉴명은 등록한 그대로 표시됩니다. 관리자 화면은 한국어입니다.
+- 쉬운 모드를 켜면 글자와 터치 영역이 커지고 메뉴 그림이 줄어듭니다.
+- 음성 안내를 켜면 현재 단계의 안내를 선택한 언어로 읽습니다. 다시 듣기로 반복하거나 음성 안내를 꺼서 중단할 수 있습니다. 브라우저의 Web Speech API와 해당 언어 음성에 따라 재생 여부와 목소리가 달라질 수 있습니다. 지원하지 않으면 화면 안내를 따라 주문하세요.
+- 새 주문, 주문 취소 후 초기 화면 복귀, 시간 초과로 초기화하면 기본 설정으로 돌아갑니다. 설정은 서버에 저장하지 않습니다.
