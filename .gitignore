@@ -1,0 +1,8 @@
+/out/
+/data/
+/docs/
+*.log
+*.class
+.idea/
+.vscode/
+
