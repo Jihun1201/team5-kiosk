@@ -1,0 +1,29 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#173a32;--green:#155d4e;--edge:#dde4e0}
+body{margin:0;background:#f5f7f4;color:var(--ink);font:16px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em}
+.wrap{width:min(1080px,92%);margin:auto}.bar,.brand,nav{display:flex;align-items:center;gap:14px}
+header{background:white;border-bottom:1px solid var(--edge)}header .bar{height:76px}
+.brand{font-size:22px;font-weight:900;gap:9px}.brand svg{width:34px;stroke:var(--green);fill:none;stroke-width:3;stroke-linecap:round}
+.sub{border-left:1px solid var(--edge);padding-left:14px}p,.sub,#stamp{color:#60746c;font-size:14px}
+#logout,#stamp{margin-left:auto}button,input{font:inherit;color:inherit;border-radius:9px;border:1px solid #ccd8d2;background:white;padding:10px 16px}
+button{cursor:pointer;font-weight:bold;font-size:14px}button:hover{background:#e7f0eb}
+.primary,[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover,[aria-pressed=true]:hover{background:#0c473b}button:disabled{opacity:.5;cursor:wait}
+#login{margin:8vh auto 30px;max-width:860px;display:grid;grid-template-columns:44% 56%;background:white;border:1px solid var(--edge);border-radius:24px;overflow:hidden;box-shadow:0 12px 40px #1f453c0a}
+.poster{background:#f8e9d0;padding:38px 34px;display:flex;flex-direction:column;justify-content:center}
+.poster svg{width:100%;margin:24px 0 26px;border-radius:12px}.poster b{font-size:23px}.poster p,form p{margin:5px 0}
+small{font-weight:bold;letter-spacing:.1em;font-size:12px}
+form{padding:58px 14%}h1{font-size:30px;margin:0;letter-spacing:-.06em}
+input,#btnLogin{display:block;width:100%;height:50px}label{display:block;margin:22px 0 8px;font-size:14px;font-weight:bold}
+#error{font-size:14px;color:#ae3828;min-height:44px;padding-top:9px}
+.heading{margin:34px 0 25px}nav{gap:9px;flex-wrap:wrap}nav button{border-radius:24px;padding:9px 20px}
+.list{overflow:auto;border:1px solid var(--edge);border-radius:15px;background:white;margin:19px 0}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{padding:11px 18px;font-size:15px;height:60px}
+th{background:#eaf0eb;color:#50675e;font-size:13px;height:46px}td{border-top:1px solid #e7ece8}td:first-child,td:nth-child(3){font-weight:bold}
+td:last-child,th:last-child{text-align:center}td:last-child{color:#687971}
+.badge{border-radius:7px;font-size:13px;font-weight:bold;padding:6px 12px;background:#edf1ef;color:#52645b}
+.접수{background:#ffedd6;color:#904200}.준비중{background:#dcf1e9;color:#125c48}
+.btnChangeStatus{min-width:104px;padding:7px 11px}
+#notice,#empty{text-align:center;font-size:15px;font-weight:bold}
+@media(max-width:740px){#login{display:block;margin:5vh auto}.poster,#stamp{display:none}form{padding:40px 8%}#reload{margin-left:auto}nav button{padding:8px 11px}.sub{font-size:12px}.brand{font-size:18px}.bar{gap:8px}#logout{padding:9px}h1{font-size:26px}}
+

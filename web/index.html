@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오후커피 · 주문 관리</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h23v11a11.5 11.5 0 0 1-23 0Zm23 2h3a6 6 0 0 1 0 12h-3M3 36h29M11 3v4m7-4v4"/></svg>오후커피</div>
+  <span class="sub">점주용 키오스크</span><button id="logout" hidden>로그아웃</button>
+</div></header>
+<main class="wrap">
+<section id="login" hidden>
+<div class="poster">
+<small>OHU COFFEE &nbsp; / &nbsp; STORE 05</small>
+<svg viewBox="0 0 400 310" aria-hidden="true">
+<circle fill="#ffba76" cx="220" cy="139" r="116"/>
+<path fill="#fdf2dd" d="M26 218Q95 100 213 205T410 169V320H-10Z"/>
+<ellipse cx="195" cy="261" rx="146" ry="19" fill="#d4c7a9"/>
+<path d="M264 145C356 120 357 220 269 212" stroke="#183e36" fill="none" stroke-width="25"/>
+<path d="M85 125H285V166A100 100 0 0 1 85 166Z" fill="#184e41"/>
+<ellipse cx="185" cy="126" rx="100" ry="24" fill="#fff9ec"/>
+<ellipse cx="185" cy="129" rx="90" ry="17" fill="#713e28"/>
+<path d="M179 108C143 74 211 63 172 26M211 97Q190 78 220 57" fill="none" stroke="#fff8e6" stroke-width="9" stroke-linecap="round"/>
+<path d="M147 195a38 38 0 0 0 76 0Z" fill="#ffbc75"/>
+</svg><b>주문부터 픽업까지</b><p>매장의 주문을 한눈에 확인하세요.</p></div>
+<form id="loginForm"><h1>관리자 로그인</h1><p>점주 계정으로 로그인해 주세요.</p>
+<label id="lblId" for="inputId">아이디</label><input id="inputId" autocomplete="username" required maxlength="40">
+<label id="lblPw" for="inputPw">비밀번호</label><input id="inputPw" type="password" autocomplete="current-password" required maxlength="128">
+<div id="error" role="alert"></div><button class="primary" id="btnLogin">로그인</button>
+</form></section>
+<section id="manage" hidden>
+<div class="bar heading"><h1 id="lblTitle">주문 관리</h1><span id="stamp"></span><button id="reload">↻ &nbsp;새로고침</button></div>
+<nav id="selectStatus" aria-label="주문 상태 필터"></nav>
+<div class="list"><table id="orderTable"><thead><tr><th>주문번호</th><th>주문 시각</th><th>메뉴</th><th>수량</th><th>이용</th><th>상태</th><th>상태 변경</th></tr></thead><tbody></tbody></table></div>
+<p id="empty" hidden>해당하는 주문이 없습니다.</p>
+<div id="notice" role="status"></div></section>
+</main></body></html>
