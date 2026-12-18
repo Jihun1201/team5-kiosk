@@ -3,6 +3,7 @@ const money=n=>n.toLocaleString('ko-KR')+'원';
 const field=name=>$('#editMenu').elements.namedItem(name);
 const flags=['hot','large','cookie','sold'];
 const buttons=[...$('#sections').children];
+const catalogChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('kiosk-menu'):null;
 function selectPane(id) {
   for (const tab of buttons) {
     const selected=tab.dataset.pane===id;
@@ -72,6 +73,7 @@ const MenuAdminView={
     this.busy=true;
     try {
       await request('manage-menu',data);
+      catalogChannel?.postMessage('refresh');
       $('#editor').close();$('#findMenu').value='';
       await this.load(remove?'메뉴를 삭제했습니다.':'메뉴를 저장했습니다.');
     } catch(e) {

@@ -255,6 +255,9 @@ async function refreshMenu() {
   finally { syncing=false; }
 }
 setInterval(refreshMenu,3000);
+// 같은 브라우저의 점주 탭이 저장하면 데이터는 서버에서 곧바로 다시 읽는다.
+const catalogChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('kiosk-menu'):null;
+if(catalogChannel)catalogChannel.onmessage=refreshMenu;
 window.addEventListener('focus',refreshMenu);
 $('#dine').onclick=()=>StartView.onSelectDiningType('매장');
 $('#take').onclick=()=>StartView.onSelectDiningType('포장');
