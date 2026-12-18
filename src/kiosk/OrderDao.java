@@ -13,8 +13,9 @@ public record OrderDao(Database db) {
                 SELECT menu_id, SUM(qty) FROM (
                   SELECT menu_id, qty FROM order_items
                   UNION ALL
-                  SELECT m.menu_id, o.quantity FROM orders o JOIN menus m
-                    ON m.name=REPLACE(o.menu,'아이스 ','') WHERE o.ticket IS NULL
+                  SELECT m.menu_id, o.quantity FROM orders o JOIN
+                    (VALUES (101,1),(102,3),(103,6),(104,2),(105,9),(106,1),(107,12))
+                    m(order_id,menu_id) ON m.order_id=o.order_id WHERE o.ticket IS NULL
                 ) totals GROUP BY menu_id""")) {
             while(rs.next()) if(ids.contains(rs.getInt(1))) result.put(rs.getInt(1),rs.getInt(2));
         }

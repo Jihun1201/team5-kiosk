@@ -8,12 +8,47 @@ public record MenuDao(Database db) {
     /** 품절 메뉴도 표시할 수 있도록 모든 메뉴를 ID 순서로 반환한다. */
     public List<MenuDto> findAllMenus() throws SQLException {
         try (var c=db.open(); var st=c.createStatement();
-             var rs=st.executeQuery("SELECT * FROM menus ORDER BY menu_id")) {
+             var rs=st.executeQuery("SELECT * FROM menus WHERE NOT deleted ORDER BY menu_id")) {
             var result=new ArrayList<MenuDto>();
             while (rs.next()) result.add(new MenuDto(rs.getInt("menu_id"),rs.getString("name"),
                     rs.getString("category"),rs.getInt("price"),List.of(rs.getString("keywords").split(",")),
-                    rs.getBoolean("hot"),rs.getBoolean("sold_out")));
+                    rs.getBoolean("hot"),rs.getBoolean("sold_out"),rs.getBoolean("large_ok"),
+                    rs.getBoolean("cookie_ok"),rs.getInt("revision")));
             return List.copyOf(result);
+        }
+    }
+
+    /** 등록은 새 번호, 수정은 읽었던 버전과 일치하는 행에만 적용한다. */
+    public boolean save(MenuDto menu) throws SQLException {
+        boolean create=menu.menuId()==0;
+        String sql=create ? """
+            INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out,large_ok,cookie_ok)
+            VALUES(NEXT VALUE FOR menu_number,?,?,?,?,?,?,?,?)
+            """ : """
+            UPDATE menus SET name=?, category=?, price=?, keywords=?, hot=?, sold_out=?,
+              large_ok=?, cookie_ok=?, revision=revision+1
+            WHERE menu_id=? AND revision=? AND NOT deleted
+            """;
+        try (var c=db.open(); var ps=c.prepareStatement(sql)) {
+            ps.setString(1,menu.menuName()); ps.setString(2,menu.category());
+            ps.setInt(3,menu.price()); ps.setString(4,String.join(",",menu.keywords()));
+            ps.setBoolean(5,menu.hot()); ps.setBoolean(6,menu.isSoldOut());
+            ps.setBoolean(7,menu.large()); ps.setBoolean(8,menu.cookie());
+            if (!create) { ps.setInt(9,menu.menuId()); ps.setInt(10,menu.revision()); }
+            return ps.executeUpdate()==1;
+        } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) return false;
+            throw e;
+        }
+    }
+
+    /** 주문 상세의 외래키를 보존하고 기존 이름을 새 메뉴에 다시 사용할 수 있게 한다. */
+    public boolean delete(int id,int rev) throws SQLException {
+        try (var c=db.open(); var ps=c.prepareStatement("""
+                UPDATE menus SET deleted=TRUE, name=CONCAT('__deleted__',menu_id), revision=revision+1
+                WHERE menu_id=? AND revision=? AND NOT deleted""")) {
+            ps.setInt(1,id); ps.setInt(2,rev);
+            return ps.executeUpdate()==1;
         }
     }
 }

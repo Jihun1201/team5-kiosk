@@ -37,7 +37,12 @@ CREATE TABLE IF NOT EXISTS menus (
   category VARCHAR(20) NOT NULL, price INT NOT NULL CHECK(price > 0),
   keywords VARCHAR(120) NOT NULL, hot BOOLEAN NOT NULL, sold_out BOOLEAN NOT NULL
 );
-INSERT INTO menus SELECT * FROM (VALUES
+ALTER TABLE menus ADD COLUMN IF NOT EXISTS large_ok BOOLEAN DEFAULT TRUE NOT NULL;
+ALTER TABLE menus ADD COLUMN IF NOT EXISTS cookie_ok BOOLEAN DEFAULT TRUE NOT NULL;
+ALTER TABLE menus ADD COLUMN IF NOT EXISTS deleted BOOLEAN DEFAULT FALSE NOT NULL;
+ALTER TABLE menus ADD COLUMN IF NOT EXISTS revision INT DEFAULT 1 NOT NULL;
+CREATE SEQUENCE IF NOT EXISTS menu_number START WITH 15;
+INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out) SELECT * FROM (VALUES
   (1,'아메리카노','커피',3200,'깔끔한,쌉쌀한,카페인',TRUE,FALSE),
   (2,'카페 라떼','커피',4000,'부드러운,고소한,카페인',TRUE,FALSE),
   (3,'바닐라 라떼','커피',4600,'달콤한,부드러운,카페인',TRUE,FALSE),
@@ -59,4 +64,5 @@ CREATE TABLE IF NOT EXISTS order_items (
   options VARCHAR(120) NOT NULL, qty INT NOT NULL CHECK(qty BETWEEN 1 AND 20),
   unit_price INT NOT NULL CHECK(unit_price > 0), PRIMARY KEY(order_id,line_no)
 );
+CREATE INDEX IF NOT EXISTS sales_date ON orders(ordered_at);
 

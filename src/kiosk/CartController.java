@@ -23,6 +23,7 @@ public record CartController(MenuDao menus) {
             Json.require(Set.of("R","L").contains(p[3]) && Set.of("0","1").contains(p[4]));
             Json.require(seen.add(m.menuId()+":"+p[2]+p[3]+p[4]));
             boolean large=p[3].equals("L"), cookie=p[4].equals("1");
+            Json.require((!large || m.large()) && (!cookie || m.cookie()));
             String option=(p[2].equals("ice")?"아이스":"핫")+" · "+(large?"라지":"레귤러")
                     +(cookie?" · 쿠키 세트":" · 단품");
             checked.add(new CartItemDto(m.menuId(),m.menuName(),option,qty,

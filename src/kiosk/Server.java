@@ -21,6 +21,8 @@ public final class Server implements AutoCloseable {
     private final OrderController orders;
     private final Clock clock;
     private final MenuDao menus;
+    private final MenuAdminController menuAdmin;
+    private final SalesDao sales;
     private final RecommendController recommend;
     private final CheckoutController checkout;
     private final MockPaymentApi payment;
@@ -32,6 +34,8 @@ public final class Server implements AutoCloseable {
         orders = new OrderController(new OrderDao(db));
         http = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         menus = new MenuDao(db);
+        menuAdmin = new MenuAdminController(menus);
+        sales = new SalesDao(db);
         recommend = new RecommendController(menus,new OrderDao(db));
         payment = new MockPaymentApi();
         checkout = new CheckoutController(db,new CartController(menus),payment);
@@ -80,7 +84,7 @@ public final class Server implements AutoCloseable {
                 || (headers.containsKey("Origin") && !url().equals(headers.getFirst("Origin"))))) {
             reply(x, 403, "잘못된 요청입니다."); return;
         }
-        if (!post && Set.of("/", "/order", "/admin", "/style.css", "/app.js", "/shop.css", "/shop.js").contains(path)) {
+        if (!post && Set.of("/", "/order", "/admin", "/style.css", "/app.js", "/shop.css", "/shop.js", "/manage.js").contains(path)) {
             String file=switch(path) {
                 case "/", "/order" -> "/shop.html";
                 case "/admin" -> "/index.html";
@@ -137,7 +141,15 @@ public final class Server implements AutoCloseable {
         }
         Session s = sessions.get(token);
         if (s == null) { reply(x, 401, "다시 로그인해 주세요."); return; }
-        if (!post && path.equals("/api/orders")) {
+        if (post && path.equals("/api/manage-menu")) {
+            // 승인 처리 도중 메뉴 가격이나 판매 상태가 바뀌지 않게 한다.
+            boolean ok;
+            synchronized (checkout) { ok=menuAdmin.change(form); }
+            if (ok) reply(x,200,"OK");
+            else reply(x,409,"중복된 이름이거나 다른 화면에서 변경한 메뉴입니다. 목록을 다시 확인해 주세요.");
+        } else if (post && path.equals("/api/sales")) {
+            send(x,200,"application/json",sales.summary(form.getOrDefault("period",""),form.getOrDefault("date","")));
+        } else if (!post && path.equals("/api/orders")) {
             send(x, 200, "application/json",
                     orders.getOrders().stream().map(Server::json).collect(Collectors.joining(",", "[", "]")));
         } else if (post && path.equals("/api/status")) {
