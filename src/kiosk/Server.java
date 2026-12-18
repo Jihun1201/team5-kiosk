@@ -21,6 +21,7 @@ public final class Server implements AutoCloseable {
     private final OrderController orders;
     private final Clock clock;
     private final MenuDao menus;
+    private final LanguagePack languages;
     private final MenuAdminController menuAdmin;
     private final SalesDao sales;
     private final RecommendController recommend;
@@ -29,6 +30,7 @@ public final class Server implements AutoCloseable {
 
     /** 포트 0을 주면 통합 시험용 빈 포트를 배정한다. */
     public Server(Database db, int port, Clock clock) throws IOException {
+        languages=LanguagePack.load();
         this.clock = clock;
         auth = new AdminAuthController(new AdminDao(db));
         orders = new OrderController(new OrderDao(db));
@@ -84,7 +86,11 @@ public final class Server implements AutoCloseable {
                 || (headers.containsKey("Origin") && !url().equals(headers.getFirst("Origin"))))) {
             reply(x, 403, "잘못된 요청입니다."); return;
         }
-        if (!post && Set.of("/", "/order", "/admin", "/style.css", "/app.js", "/shop.css", "/shop.js", "/manage.js").contains(path)) {
+        if (!post && path.startsWith("/api/language/")) {
+            send(x,200,"application/json",languages.select(path.substring("/api/language/".length())).json());
+            return;
+        }
+        if (!post && Set.of("/", "/order", "/admin", "/style.css", "/app.js", "/shop.css", "/shop.js", "/manage.js", "/access.js", "/access.css").contains(path)) {
             String file=switch(path) {
                 case "/", "/order" -> "/shop.html";
                 case "/admin" -> "/index.html";

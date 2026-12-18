@@ -1,0 +1,146 @@
+# 한국어 원문|English. 한 줄에 한 쌍. {0}, {1}은 표시할 값이다.
+오후커피 · 주문하기|Ohu Coffee · Order
+오후커피|Ohu Coffee
+오후커피 5호점|Store 05
+처음으로|Start over
+관리자 ↗|Staff ↗
+어디에서|How would you
+즐기시겠어요?|like your order?
+매장 이용 또는 포장을 선택해 주세요.|Choose dine-in or takeaway to start.
+매장에서 먹기|Dine in
+포장하기|Takeaway
+메뉴 선택|Choose a drink
+취향으로 추천받기|Find my drink
+카테고리|Categories
+어떤 음료를 좋아하세요?|What do you like?
+음료 가격대|Price range
+맛과 특성|Flavors and preferences
+여러 개 선택 가능|Select one or more
+추천 보기|Show matches
+장바구니|Cart
+비우기|Clear
+합계|Total
+결제하기|Checkout
+모의 결제 완료|Test payment approved
+주문번호|Order number
+상태 새로고침|Refresh status
+영수증을 받으시겠어요?|Would you like a receipt?
+예, 영수증 보기|Yes, show receipt
+아니요|No
+새 주문 시작|New order
+닫기|Close
+온도|Temperature
+크기|Size
+레귤러|Regular
+라지 +700원|Large +₩700
+구성|Extras
+단품|Drink only
+쿠키 세트 +1,500원|Add cookie +₩1,500
+수량|Quantity
+수량 감소|Decrease quantity
+수량 증가|Increase quantity
+담기|Add
+주문 확인|Review order
+결제 수단|Payment method
+모의 결제 응답|Test payment result
+승인|Approve
+거절|Decline
+서비스 장애|Service unavailable
+실제 금액은 청구되지 않습니다.|You will not be charged.
+모의 결제|Test payment
+계속 주문하시겠어요?|Still ordering?
+계속 주문하기|Keep ordering
+이용 환경 설정|Order settings
+쉬운 모드|Easy mode
+음성 안내|Voice guide
+켜짐|On
+꺼짐|Off
+다시 듣기|Replay
+안내 끄기|Mute guide
+기기에서 음성을 재생할 수 없습니다. 화면 안내를 확인해 주세요.|Audio is unavailable. Follow the on-screen instructions.
+큰 글씨와 높은 대비로 표시합니다.|Larger text and higher contrast are on.
+일반 화면으로 돌아갑니다.|Standard view is on.
+메뉴를 불러오는 중입니다.|Loading menu…
+음료를 선택하거나 취향으로 추천받기를 눌러 주세요.|Choose a drink or select Find my drink.
+가격대와 맛을 선택하고 추천 보기를 눌러 주세요.|Choose a price range and preferences, then select Show matches.
+옵션과 수량을 선택한 뒤 담기를 눌러 주세요.|Choose options and quantity, then add to cart.
+주문을 확인하고 결제 수단을 선택해 주세요.|Review your order and choose a payment method.
+매장|Dine in
+포장|Takeaway
+전체|All
+커피|Coffee
+라떼|Lattes
+에이드|Sparkling
+스무디|Smoothies
+아메리카노|Americano
+카페 라떼|Caffè Latte
+바닐라 라떼|Vanilla Latte
+카페 모카|Caffè Mocha
+헤이즐넛 라떼|Hazelnut Latte
+말차 라떼|Matcha Latte
+초코 라떼|Chocolate Latte
+흑임자 라떼|Black Sesame Latte
+자몽 에이드|Sparkling Grapefruit
+레몬 에이드|Sparkling Lemon
+청포도 에이드|Sparkling Green Grape
+딸기 스무디|Strawberry Smoothie
+망고 스무디|Mango Smoothie
+블루베리 스무디|Blueberry Smoothie
+차|Tea
+유자차|Yuzu Tea
+유자|Yuzu
+깔끔한|Clean
+쌉쌀한|Bittersweet
+카페인|Caffeinated
+카페인 없음|Caffeine-free
+부드러운|Smooth
+고소한|Nutty
+상큼한|Tangy
+달콤한|Sweet
+일치|Matches
+품절|Sold out
+아이스|Iced
+핫|Hot
+라지|Large
+쿠키 세트|Cookie combo
+상관없음|Any price
+4천원 미만|Below ₩4,000
+4천원대|₩4,000–4,999
+5천원 이상|₩5,000 and up
+현재 등록된 메뉴가 없습니다.|There are no drinks on the menu yet.
+키워드를 하나 이상 골라 주세요.|Choose at least one preference.
+추천 음료를 찾고 있어요.|Finding your matches…
+추천 음료 {0}종 · 일치한 키워드를 확인해 보세요.|Matches found · {0}. See the matching preferences below.
+조건에 맞는 음료가 없어요. 가격대나 키워드를 바꿔 보세요.|No matches. Try another price range or preference.
+동일한 옵션은 최대 20잔까지 담을 수 있습니다.|You can add up to 20 drinks with the same options.
+서로 다른 메뉴와 옵션은 30건까지 담을 수 있습니다.|You can add up to 30 different combinations.
+{0} {1}잔을 담았습니다.|Added {0} × {1}.
+원하는 음료를 담아 주세요.|Choose a drink to get started.
+삭제|Remove
+장바구니 {0}잔 · {1}|Cart ({0}) · {1}
+{0} 주문|{0} order
+신용·체크카드|Credit or debit card
+간편결제|Mobile pay
+승인 요청 중입니다.|Requesting approval…
+오후커피 · 모의 영수증|Ohu Coffee · Test receipt
+영수증 인쇄|Print receipt
+준비 완료 · 음료를 받아 주세요|Ready for pickup
+음료를 준비하고 있어요|Preparing your drinks
+주문이 접수됐어요|Order received
+앞선 주문 {0}건 · 대기 음료 {1}잔|Orders ahead: {0} · Drinks ahead: {1}
+대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not load order status. Try again soon.
+변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.|Updated items were removed. Please select them again.
+옵션이 변경되었습니다. 다시 선택해 주세요.|Options changed. Please choose again.
+최신 메뉴로 갱신했습니다.|Menu updated.
+현재 주문을 취소하고 처음으로 돌아갈까요?|Cancel this order and start over?
+영수증을 발급하지 않았습니다.|No receipt issued.
+{0}초 후 처음 화면으로 돌아갑니다.|Returning to start in {0} seconds.
+서버 연결을 확인하고 다시 시도해 주세요.|Check your connection and try again.
+입력값을 확인해 주세요.|Check the details and try again.
+주문 저장소를 확인해 주세요.|Could not save the order. Please try again.
+잘못된 요청입니다.|Invalid request.
+요청이 너무 큽니다.|Request too large.
+이미 사용된 주문입니다. 이전 주문을 확인해 주세요.|This order was already submitted. Check the previous order.
+모의 결제가 거절됐습니다. 수단을 확인하고 다시 시도해 주세요.|Test payment declined. Check your payment method and retry.
+결제 테스트 API에 연결할 수 없습니다. 다시 시도해 주세요.|Test payment service unavailable. Try again.
+주문을 찾을 수 없습니다.|Order not found.
