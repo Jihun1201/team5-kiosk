@@ -20,6 +20,10 @@ public final class Server implements AutoCloseable {
     private final AdminAuthController auth;
     private final OrderController orders;
     private final Clock clock;
+    private final MenuDao menus;
+    private final RecommendController recommend;
+    private final CheckoutController checkout;
+    private final MockPaymentApi payment;
 
     /** 포트 0을 주면 통합 시험용 빈 포트를 배정한다. */
     public Server(Database db, int port, Clock clock) throws IOException {
@@ -27,6 +31,10 @@ public final class Server implements AutoCloseable {
         auth = new AdminAuthController(new AdminDao(db));
         orders = new OrderController(new OrderDao(db));
         http = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        menus = new MenuDao(db);
+        recommend = new RecommendController(menus,new OrderDao(db));
+        payment = new MockPaymentApi();
+        checkout = new CheckoutController(db,new CartController(menus),payment);
         http.createContext("/", this::handle);
         http.setExecutor(pool);
         http.start();
@@ -35,7 +43,7 @@ public final class Server implements AutoCloseable {
     /** 브라우저 접속 주소. */
     public String url() { return "http://127.0.0.1:" + http.getAddress().getPort(); }
 
-    @Override public void close() { http.stop(0); pool.shutdownNow(); }
+    @Override public void close() { http.stop(0); payment.close(); pool.shutdownNow(); }
 
     private static void send(HttpExchange x, int code, String type, String body) throws IOException {
         byte[] bytes = body.getBytes(UTF_8);
@@ -72,9 +80,14 @@ public final class Server implements AutoCloseable {
                 || (headers.containsKey("Origin") && !url().equals(headers.getFirst("Origin"))))) {
             reply(x, 403, "잘못된 요청입니다."); return;
         }
-        if (!post && Set.of("/", "/style.css", "/app.js").contains(path)) {
-            String type = path.equals("/") ? "text/html" : path.endsWith("js") ? "text/javascript" : "text/css";
-            send(x, 200, type, Files.readString(Path.of("web" + (path.equals("/") ? "/index.html" : path))));
+        if (!post && Set.of("/", "/order", "/admin", "/style.css", "/app.js", "/shop.css", "/shop.js").contains(path)) {
+            String file=switch(path) {
+                case "/", "/order" -> "/shop.html";
+                case "/admin" -> "/index.html";
+                default -> path;
+            };
+            String type = file.endsWith("html") ? "text/html" : file.endsWith("js") ? "text/javascript" : "text/css";
+            send(x, 200, type, Files.readString(Path.of("web" + file)));
             return;
         }
         var form = new HashMap<String,String>();
@@ -85,6 +98,21 @@ public final class Server implements AutoCloseable {
                 String[] pair = part.split("=", 2);
                 if (pair.length == 2) form.put(pair[0], URLDecoder.decode(pair[1], UTF_8));
             }
+        }
+        if (!post && path.equals("/api/menu")) {
+            send(x,200,"application/json",menus.findAllMenus().stream().map(MenuDto::json)
+                    .collect(Collectors.joining(",", "[", "]"))); return;
+        }
+        if (post && path.equals("/api/recommend")) {
+            var keys=new LinkedHashSet<>(Arrays.asList(form.getOrDefault("keys","").split(",",-1)));
+            var list=recommend.recommend(form.getOrDefault("range",""),keys);
+            send(x,200,"application/json",list.stream().map(RecommendDto::json)
+                    .collect(Collectors.joining(",", "[", "]"))); return;
+        }
+        if (post && (path.equals("/api/checkout") || path.equals("/api/ticket"))) {
+            var result=path.equals("/api/checkout") ? checkout.checkout(form)
+                    : checkout.ticket(form.getOrDefault("key",""));
+            send(x,result.code(),result.code()==200?"application/json":"text/plain",result.body()); return;
         }
         String token = Arrays.stream(Objects.toString(headers.getFirst("Cookie"), "").split(";"))
                 .map(String::trim).filter(c -> c.startsWith("kiosk="))
@@ -123,8 +151,9 @@ public final class Server implements AutoCloseable {
     private static String json(OrderDto o) {
         String menu = o.menu().replace("\\", "\\\\").replace("\"", "\\\"").replaceAll("\\p{Cntrl}", " ");
         return """
-                {"id":%d,"menu":"%s","qty":%d,"type":"%s","time":"%s","status":"%s"}
-                """.formatted(o.orderId(), menu, o.quantity(), o.diningType(), o.orderedAt(), o.status());
+                {"id":%d,"menu":"%s","qty":%d,"type":"%s","time":"%s","status":"%s","total":%d,"method":%s,"items":%s}
+                """.formatted(o.orderId(), menu, o.quantity(), o.diningType(), o.orderedAt(), o.status(),
+                        o.total(),Json.q(o.method()),o.itemsJson());
     }
 
     /** 프로젝트 루트에서 실행한다. 선택 인자는 포트 번호이다. */

@@ -21,6 +21,19 @@ public record OrderDao(Database db) {
         return result;
     }
 
+    /** 결제 시점의 품목과 옵션을 읽는다. */
+    static String itemsJson(Connection c,int id) throws SQLException {
+        var values=new StringJoiner(",", "[", "]");
+        try (var ps=c.prepareStatement("SELECT * FROM order_items WHERE order_id=? ORDER BY line_no")) {
+            ps.setInt(1,id);
+            try (var rs=ps.executeQuery()) {
+                while(rs.next()) values.add(new CartItemDto(rs.getInt("menu_id"),rs.getString("name"),
+                        rs.getString("options"),rs.getInt("qty"),rs.getInt("unit_price")).json());
+            }
+        }
+        return values.toString();
+    }
+
     /** 최근 접수 순서로 모든 주문을 반환한다. */
     public List<OrderDto> findAll() throws SQLException {
         var result = new ArrayList<OrderDto>();
@@ -30,7 +43,8 @@ public record OrderDao(Database db) {
                 result.add(new OrderDto(rs.getInt("order_id"), rs.getString("menu"),
                         rs.getInt("quantity"), rs.getString("dining_type"),
                         rs.getObject("ordered_at", LocalDateTime.class),
-                        rs.getString("status"), rs.getString("updated_by")));
+                        rs.getString("status"), rs.getString("updated_by"),
+                        rs.getInt("total"),rs.getString("method"),itemsJson(conn,rs.getInt("order_id"))));
             }
         }
         return List.copyOf(result);
