@@ -17,7 +17,7 @@ public record MenuAdminController(MenuDao menus) {
         return "1".equals(v);
     }
 
-    /** false는 중복 이름, 이미 삭제되었거나 다른 화면에서 먼저 변경한 메뉴를 의미한다. */
+    /** false는 중복 이름, 진행 중인 주문이 있어 삭제할 수 없거나 이미 삭제되었거나 다른 화면에서 먼저 변경한 메뉴를 의미한다. */
     public boolean change(Map<String,String> form) throws SQLException {
         String action=field(form,"action",10);
         boolean create=action.equals("create");

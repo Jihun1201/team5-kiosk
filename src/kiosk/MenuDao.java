@@ -42,12 +42,21 @@ public record MenuDao(Database db) {
         }
     }
 
-    /** 주문 상세의 외래키를 보존하고 기존 이름을 새 메뉴에 다시 사용할 수 있게 한다. */
+    /**
+     * 접수·준비중 주문에 포함된 메뉴는 삭제하지 않고 false를 반환한다.
+     * 주문 상세의 외래키를 보존하고 기존 이름을 새 메뉴에 다시 사용할 수 있게 한다.
+     */
     public boolean delete(int id,int rev) throws SQLException {
         try (var c=db.open(); var ps=c.prepareStatement("""
                 UPDATE menus SET deleted=TRUE, name=CONCAT('__deleted__',menu_id), revision=revision+1
-                WHERE menu_id=? AND revision=? AND NOT deleted""")) {
-            ps.setInt(1,id); ps.setInt(2,rev);
+                WHERE menu_id=? AND revision=? AND NOT deleted
+                  AND NOT EXISTS (SELECT 1 FROM order_items i JOIN orders o ON o.order_id=i.order_id
+                    WHERE i.menu_id=? AND o.status<>'완료')
+                  AND NOT EXISTS (SELECT 1 FROM orders o JOIN
+                """+OrderDao.SAMPLE_ITEMS+"""
+                   ON m.order_id=o.order_id WHERE m.menu_id=? AND o.ticket IS NULL AND o.status<>'완료')
+                """)) {
+            ps.setInt(1,id); ps.setInt(2,rev); ps.setInt(3,id); ps.setInt(4,id);
             return ps.executeUpdate()==1;
         }
     }

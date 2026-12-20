@@ -37,6 +37,11 @@ class ManagementTest {
         return checkout.checkout(Map.of("items",items,"amount",""+total,"type","매장","mode",mode,
                 "key",UUID.randomUUID().toString(),"method","card")).code();
     }
+    private void finish(int id) throws Exception {
+        var orders=new OrderController(new OrderDao(db));
+        orders.changeStatus(id,"접수","준비중","owner");
+        assertTrue(orders.changeStatus(id,"준비중","완료","owner"));
+    }
     private void date(int id,String time) throws Exception {
         try(var c=db.open();var ps=c.prepareStatement("UPDATE orders SET ordered_at=? WHERE order_id=?")) {
             ps.setString(1,time);ps.setInt(2,id);assertEquals(1,ps.executeUpdate());
@@ -90,12 +95,29 @@ class ManagementTest {
         assertEquals(4100,cart.validate("15,1,ice,R,0").get(0).unitPrice());
     }
     @Test void M06_deleteAndRestart() throws Exception {
+        finish(106);
         assertTrue(admin.change(change(1,1,"delete")));
         db.initialize();
         assertEquals(13,menus.findAllMenus().size());
         assertThrows(IllegalArgumentException.class,()->cart.validate("1,1,ice,R,0"));
         var f=tea();f.put("name","아메리카노");assertTrue(admin.change(f));
         assertFalse(new OrderDao(db).findSalesByMenuIds(List.of(15)).containsKey(15));
+    }
+    @Test void M07_deleteBlockedByActiveOrder() throws Exception {
+        var orders=new OrderController(new OrderDao(db));
+        assertEquals(200,pay("10,1,ice,R,0;11,1,ice,R,0",8700,"ok"));
+        for(int id:List.of(10,11))assertFalse(admin.change(change(id,1,"delete")),"접수");
+        assertTrue(orders.changeStatus(108,"접수","준비중","owner"));
+        for(int id:List.of(10,11))assertFalse(admin.change(change(id,1,"delete")),"준비중");
+        assertEquals(14,menus.findAllMenus().size());
+        assertTrue(orders.changeStatus(108,"준비중","완료","owner"));
+        for(int id:List.of(10,11))assertTrue(admin.change(change(id,1,"delete")),"완료");
+        // 초기 시연 주문: 103 말차 라떼는 준비중, 102 바닐라 라떼는 완료 상태이다.
+        assertFalse(admin.change(change(6,1,"delete")));
+        finish(103);
+        assertTrue(admin.change(change(6,1,"delete")));
+        assertTrue(admin.change(change(3,1,"delete")));
+        assertTrue(admin.change(change(4,1,"delete")),"주문이 없는 메뉴");
     }
     @Test void S01_noSales() throws Exception {
         assertEquals(402,pay("1,1,ice,R,0",3200,"reject"));
@@ -124,6 +146,8 @@ class ManagementTest {
         assertEquals(200,pay("15,1,ice,R,0",4100,"ok"));date(108,"2026-11-01 10:00:00");
         var f=change(15,1,"update");f.put("name","생유자차");f.put("price","4300");admin.change(f);
         assertEquals(200,pay("15,1,ice,R,0",4300,"ok"));date(109,"2026-11-02 11:00:00");
+        assertFalse(admin.change(change(15,2,"delete")));
+        finish(108);finish(109);
         assertTrue(admin.change(change(15,2,"delete")));
         assertTrue(sales.summary("day","2026-11-01").contains("\"name\":\"유자차\""));
         assertTrue(sales.summary("month","2026-11").contains("\"name\":\"생유자차\",\"qty\":2,\"amount\":8400"));
