@@ -39,25 +39,32 @@ function screen(id) {
     window.scrollTo(0, 0); lastAction = Date.now();
 }
 
-// 메뉴별로 다른 색과 토핑을 가진 컵을 그린다. 외부 이미지 요청은 없다.
-function drink(id) {
+// 관리자가 고르는 음료 색. 이름은 서버의 MenuAdminController.COLORS와 같아야 한다.
+const drinkColors = {
+    darkBrown: '61301f', lightBrown: 'ba8055', cream: 'ead3a2', gray: '817274', mint: '74cbb0', green: '7ba845',
+    yellow: 'f0c030', orange: 'f58a3c', red: 'd6323a', pink: 'f39ab0', purple: '8076b5', sky: '6bbfe8',
+};
+// 색과 토핑이 다른 컵을 그린다. 색을 고르지 않은 기본 메뉴 14개는 정해진 그림을 쓰고, 나머지는 카테고리에 맞춘다.
+function drink({ id, category, color }) {
+    const base = !color && id <= 14;
     const colors = ['', '61301f', 'ba8055', 'dfa364', '794335', 'ac663c', '729346', '8c4930', '817274',
         'f27551', 'eebf32', '84b74d', 'ec6972', 'fbad32', '8076b5'];
-    const c = '#' + (colors[id] || colors[1 + (id % 14)]), fruit = id >= 9;
+    const c = '#' + (drinkColors[color] || colors[id] || colors[1 + (id % 14)]), dark = base && id === 1;
+    const smoothie = base ? id >= 12 : category === '스무디', fruit = base ? id >= 9 : smoothie || category === '에이드';
     const ice = Array.from({ length: 6 }, (_, i) => {
         const x = 77 + 24 * (i % 3), y = 52 + Math.floor(i / 3) * 27;
         return '<rect x="' + x + '" y="' + y + '" width="21" height="22" rx="5" fill="#fff" opacity=".36" transform="rotate(' + ((i * 17) % 40 - 20) + ' ' + x + ' ' + y + ')"/>';
     }).join('');
     return `<svg viewBox="0 0 220 160" aria-hidden="true">
     <defs><linearGradient id="g${id}" x2=".3" y2="1">
-      <stop stop-color="${id === 1 ? '#1e1009' : c}"/><stop offset=".5" stop-color="${c}"/>
-      <stop offset="1" stop-color="${id === 1 ? '#a65e2b' : fruit ? '#fff2c0' : '#fff7dc'}"/></linearGradient></defs>
+      <stop stop-color="${dark ? '#1e1009' : c}"/><stop offset=".5" stop-color="${c}"/>
+      <stop offset="1" stop-color="${dark ? '#a65e2b' : fruit ? '#fff2c0' : '#fff7dc'}"/></linearGradient></defs>
     <circle cx="110" cy="79" r="70" fill="${c}" opacity=".09"/>
     <ellipse cx="112" cy="142" rx="62" ry="8" fill="#22352e" opacity=".15"/>
     <path d="M66 42H154L144 133Q110 146 76 133Z" fill="url(#g${id})" stroke="#fff" stroke-width="3"/>
     <ellipse cx="110" cy="42" rx="45" ry="9" fill="${c}" stroke="#fffbef" stroke-width="4"/>
     <path d="M120 57L144 10" stroke="#225747" stroke-width="6" stroke-linecap="round"/>
-    ${id <= 11 ? ice : '<path d="M66 42Q75 24 93 28Q106 4 126 25Q145 21 154 42Q111 55 66 42Z" fill="' + c + '"/>'}
+    ${!smoothie ? ice : '<path d="M66 42Q75 24 93 28Q106 4 126 25Q145 21 154 42Q111 55 66 42Z" fill="' + c + '"/>'}
     ${fruit ? '<circle cx="78" cy="39" r="20" fill="' + c + '" stroke="#fff2ca" stroke-width="5"/><path d="M62 39H94M78 23V55M66 27L90 51M66 51L90 27" stroke="#fff2ca" stroke-width="2"/><path d="M76 25Q68 5 46 17Q54 35 76 25" fill="#346d45"/>' : ''}
     <path d="M72 53L81 127" stroke="white" stroke-width="5" opacity=".55"/>
     <circle cx="110" cy="98" r="21" fill="#185346"/><path d="M95 96a15 15 0 0 0 30 0Z" fill="#ffd39a"/>
@@ -97,7 +104,7 @@ const MenuView = {
             const card = button('', () => this.onSelectMenu(m));
             card.className = 'card'; card.disabled = m.sold;
             const reason = m.matches ? t('일치') + ' · ' + m.matches.map(k => t(k)).join(' · ') : t(m.hot ? 'ICE / HOT' : 'ICE ONLY');
-            card.innerHTML = drink(m.id) + '<div class="copy"><strong>' + escapeText(menuName(m.name)) + '</strong><b>' +
+            card.innerHTML = drink(m) + '<div class="copy"><strong>' + escapeText(menuName(m.name)) + '</strong><b>' +
                 (m.sold ? t('품절') : won(m.price)) + '</b><small>' + escapeText(reason) + '</small></div>';
             return card;
         }));
@@ -232,7 +239,7 @@ const TicketView = {
 };
 SettingsView.init();
 // 메뉴 목록의 3번 그림과 색상 id가 겹치지 않게 한다.
-$('#art').innerHTML = drink(3).replaceAll('g3', 'gArt');
+$('#art').innerHTML = drink({ id: 3 }).replaceAll('g3', 'gArt');
 // 메뉴가 변경된 경우에만 화면을 갱신한다. 변경된 항목을 임의의 가격으로 결제하지 않는다.
 let syncing = false;
 async function refreshMenu() {

@@ -61,8 +61,12 @@ const MenuAdminView={
     if(m) {
       for(const k of ['name','en','category','price'])field(k).value=m[k];
       for(const box of keywordBoxes)box.checked=m.keywords.includes(box.value);
+      for(const radio of field('color'))radio.checked=radio.value===m.color;
       for(const k of flags)field(k).checked=m[k];
     }
+    const keep=Boolean(m&&!m.color);
+    for(const radio of field('color'))radio.required=!keep;
+    $('#colorNote').textContent=keep?'(고르지 않으면 지금 그림을 그대로 써요)':'(하나 선택)';
     field('price').oninput();$('#editor').showModal();
   },
   async save(m,remove=false) {
@@ -95,7 +99,7 @@ field('price').oninput=()=>{
 $('#editMenu').onsubmit=e=>{
   e.preventDefault();
   const m={...MenuAdminView.edit};
-  for(const k of ['name','en','category','price'])m[k]=field(k).value.trim();
+  for(const k of ['name','en','category','price','color'])m[k]=field(k).value.trim();
   m.keywords=keywordBoxes.filter(box=>box.checked).map(box=>box.value);
   for(const k of flags)m[k]=field(k).checked;
   if(!m.name||!m.en||!m.category||!m.keywords.length){

@@ -22,6 +22,10 @@ public record MenuAdminController(MenuDao menus) {
         return "1".equals(v);
     }
 
+    /** 메뉴 그림의 음료 색. 실제 색상 값은 web/shop.js와 web/index.html에 있다. */
+    static final List<String> COLORS=List.of("darkBrown","lightBrown","cream","gray","mint","green",
+            "yellow","orange","red","pink","purple","sky");
+
     /** false는 중복 이름, 진행 중인 주문이 있어 삭제할 수 없거나 이미 삭제되었거나 다른 화면에서 먼저 변경한 메뉴를 의미한다. */
     public boolean change(Map<String,String> form) throws SQLException {
         String action=field(form,"action",10);
@@ -40,6 +44,9 @@ public record MenuAdminController(MenuDao menus) {
         boolean old=form.getOrDefault("en","").isBlank() && before.filter(m -> m.englishName().isEmpty()).isPresent();
         String english=old ? "" : field(form,"en",60);
         Json.require(english.codePoints().noneMatch(c -> Character.UnicodeScript.of(c)==Character.UnicodeScript.HANGUL));
+        // 색을 고르지 않은 기존 메뉴는 지금 그림을 유지할 수 있다.
+        String color=form.getOrDefault("color","");
+        Json.require(COLORS.contains(color) || (color.isEmpty() && before.filter(m -> m.color().isEmpty()).isPresent()));
         int price=Integer.parseInt(field(form,"price",5));
         Json.require(price>0 && price<=99999);
         var keys=Arrays.stream(field(form,"keywords",120).split(",",-1))
@@ -48,6 +55,6 @@ public record MenuAdminController(MenuDao menus) {
         Json.require(keys.stream().allMatch(k -> KEYWORDS.contains(k)
                 || before.filter(m -> m.keywords().contains(k)).isPresent()));
         return menus.save(new MenuDto(id,name,category,price,keys,flag(form,"hot"),
-                flag(form,"sold"),flag(form,"large"),flag(form,"cookie"),rev,english));
+                flag(form,"sold"),flag(form,"large"),flag(form,"cookie"),rev,english,color));
     }
 }

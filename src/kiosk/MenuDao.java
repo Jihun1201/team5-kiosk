@@ -13,7 +13,7 @@ public record MenuDao(Database db) {
             while (rs.next()) result.add(new MenuDto(rs.getInt("menu_id"),rs.getString("name"),
                     rs.getString("category"),rs.getInt("price"),List.of(rs.getString("keywords").split(",")),
                     rs.getBoolean("hot"),rs.getBoolean("sold_out"),rs.getBoolean("large_ok"),
-                    rs.getBoolean("cookie_ok"),rs.getInt("revision"),rs.getString("name_en")));
+                    rs.getBoolean("cookie_ok"),rs.getInt("revision"),rs.getString("name_en"),rs.getString("color")));
             return List.copyOf(result);
         }
     }
@@ -22,11 +22,11 @@ public record MenuDao(Database db) {
     public boolean save(MenuDto menu) throws SQLException {
         boolean create=menu.menuId()==0;
         String sql=create ? """
-            INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out,large_ok,cookie_ok,name_en)
-            VALUES(NEXT VALUE FOR menu_number,?,?,?,?,?,?,?,?,?)
+            INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out,large_ok,cookie_ok,name_en,color)
+            VALUES(NEXT VALUE FOR menu_number,?,?,?,?,?,?,?,?,?,?)
             """ : """
             UPDATE menus SET name=?, category=?, price=?, keywords=?, hot=?, sold_out=?,
-              large_ok=?, cookie_ok=?, name_en=?, revision=revision+1
+              large_ok=?, cookie_ok=?, name_en=?, color=?, revision=revision+1
             WHERE menu_id=? AND revision=? AND NOT deleted
             """;
         try (var c=db.open(); var ps=c.prepareStatement(sql)) {
@@ -34,8 +34,8 @@ public record MenuDao(Database db) {
             ps.setInt(3,menu.price()); ps.setString(4,String.join(",",menu.keywords()));
             ps.setBoolean(5,menu.hot()); ps.setBoolean(6,menu.isSoldOut());
             ps.setBoolean(7,menu.large()); ps.setBoolean(8,menu.cookie());
-            ps.setString(9,menu.englishName());
-            if (!create) { ps.setInt(10,menu.menuId()); ps.setInt(11,menu.revision()); }
+            ps.setString(9,menu.englishName()); ps.setString(10,menu.color());
+            if (!create) { ps.setInt(11,menu.menuId()); ps.setInt(12,menu.revision()); }
             return ps.executeUpdate()==1;
         } catch (SQLException e) {
             if ("23505".equals(e.getSQLState())) return false;

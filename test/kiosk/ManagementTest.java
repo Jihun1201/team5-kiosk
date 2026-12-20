@@ -27,8 +27,10 @@ class ManagementTest {
         try(var c=db.open()){c.createStatement().execute("SHUTDOWN");}
     }
     private Map<String,String> tea() {
-        return new HashMap<>(Map.of("action","create","name","유자차","en","Yuzu Tea","price","4100","category","에이드",
+        var f=new HashMap<>(Map.of("action","create","name","유자차","en","Yuzu Tea","price","4100","category","에이드",
                 "keywords","달콤한, 상큼한,달콤한","hot","1","cookie","0","large","1","sold","0"));
+        f.put("color","yellow");
+        return f;
     }
     private Map<String,String> change(int id,int rev,String action) {
         var f=tea();f.put("action",action);f.put("id",""+id);f.put("rev",""+rev);return f;
@@ -195,6 +197,30 @@ class ManagementTest {
         assertTrue(admin.change(change(15,2,"update")));
         var g=change(15,3,"update");g.put("category","디저트");
         assertThrows(IllegalArgumentException.class,()->admin.change(g));
+    }
+    @Test void M12_drinkColors() throws Exception {
+        String html=java.nio.file.Files.readString(java.nio.file.Path.of("web/index.html"));
+        String shop=java.nio.file.Files.readString(java.nio.file.Path.of("web/shop.js"));
+        for(String c:MenuAdminController.COLORS) {
+            var hex=java.util.regex.Pattern.compile("\\b"+c+": '([0-9a-f]{6})'").matcher(shop);
+            assertTrue(hex.find(),c);
+            assertTrue(html.contains("value=\""+c+"\"><svg viewBox=\"0 0 30 30\" aria-hidden=\"true\"><circle cx=\"15\" cy=\"15\" r=\"14\" fill=\"#"+hex.group(1)+"\""),c);
+        }
+        assertTrue(menus.findAllMenus().stream().allMatch(m->m.color().isEmpty()));
+        for(String bad:List.of("","black","#ff0000")) {
+            var f=tea();f.put("color",bad);
+            assertThrows(IllegalArgumentException.class,()->admin.change(f),bad);
+        }
+        assertTrue(admin.change(tea()));
+        assertTrue(menus.findAllMenus().get(14).json().contains("\"color\":\"yellow\""));
+        var f=change(15,1,"update");f.put("color","");
+        assertThrows(IllegalArgumentException.class,()->admin.change(f));
+        // 색을 고르지 않은 기본 메뉴는 그림을 유지하거나 새 색으로 바꿀 수 있다.
+        var g=change(2,1,"update");g.put("name","카페 라떼");g.put("color","");
+        assertTrue(admin.change(g));
+        g.put("rev","2");g.put("color","mint");
+        assertTrue(admin.change(g));
+        assertEquals("mint",menus.findAllMenus().get(1).color());
     }
     @Test void S01_noSales() throws Exception {
         assertEquals(402,pay("1,1,ice,R,0",3200,"reject"));
