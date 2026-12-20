@@ -22,7 +22,6 @@
 결제하기|Checkout
 모의 결제 완료|Test payment approved
 주문번호|Order number
-상태 새로고침|Refresh status
 영수증을 받으시겠어요?|Would you like a receipt?
 예, 영수증 보기|Yes, show receipt
 아니요|No
@@ -123,11 +122,8 @@
 승인 요청 중입니다.|Requesting approval…
 오후커피 · 모의 영수증|Ohu Coffee · Test receipt
 영수증 인쇄|Print receipt
-준비 완료 · 음료를 받아 주세요|Ready for pickup
-음료를 준비하고 있어요|Preparing your drinks
 주문이 접수됐어요|Order received
 앞선 주문 {0}건 · 대기 음료 {1}잔|Orders ahead: {0} · Drinks ahead: {1}
-대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not load order status. Try again soon.
 변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.|Updated items were removed. Please select them again.
 옵션이 변경되었습니다. 다시 선택해 주세요.|Options changed. Please choose again.
 최신 메뉴로 갱신했습니다.|Menu updated.

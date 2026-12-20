@@ -4,7 +4,7 @@ const won = n => pack.language === 'en' ? '₩' + n.toLocaleString('en-US') : n.
 const escapeText = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const state = { menu: [], cart: [], keys: new Set(), range: 'all', method: 'card', busy: false, type: '', key: null };
 const total = () => state.cart.reduce((n, line) => n + line.unit * line.qty, 0);
-let toastTimer, lastAction = Date.now(), poll, generation = 0;
+let toastTimer, lastAction = Date.now(), generation = 0;
 function toast(text) {
     VoiceGuide.say(text); $('#toast').textContent = text; $('#toast').hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').hidden = true, 2600);
@@ -212,29 +212,20 @@ const PaymentView = {
         try {
             const data = await api('checkout', { key, items, type: state.type, method: state.method, amount: total(), mode: $('#mode').value });
             $('#pay').close(); state.cart = []; generation++;
-            TicketView.show(data);
+            TicketView.show(data); VoiceGuide.repeat();
         } catch (e) { $('#failure').textContent = e.message; VoiceGuide.say(e.message); }
         finally { state.busy = false; $('#pay').querySelectorAll('button,select').forEach(b => b.disabled = false); }
     }
 };
+// 주문한 순간의 대기 현황만 보여 주고 다음 손님을 위해 첫 화면으로 돌아간다.
 const TicketView = {
     show(ticket) {
-        clearInterval(poll); screen('ticket'); $('#num').textContent = '#' + ticket.id;
+        this.latest = ticket; screen('ticket'); $('#num').textContent = '#' + ticket.id;
         $('#receipt').innerHTML = '<h2>' + t('오후커피 · 모의 영수증') + ' #' + ticket.id + '</h2><p>' + t(ticket.type) + ' · ' +
             t(ticket.method === 'card' ? '신용·체크카드' : '간편결제') + '</p>' + bill(ticket.items, ticket.total) + '<button id="print">' + t('영수증 인쇄') + '</button>';
-        $('#print').onclick = () => window.print(); this.update(ticket);
-        if (ticket.status !== '완료') poll = setInterval(() => this.refresh(), 3000);
-    },
-    update(ticket) {
-        const changed = !this.latest || this.latest.status !== ticket.status; this.latest = ticket;
-        $('#progress').textContent = t(ticket.status === '완료' ? '준비 완료 · 음료를 받아 주세요' : ticket.status === '준비중' ? '음료를 준비하고 있어요' : '주문이 접수됐어요');
+        $('#print').onclick = () => { window.print(); lastAction = Date.now(); };
+        $('#progress').textContent = t('주문이 접수됐어요');
         $('#ahead').textContent = t('앞선 주문 {0}건 · 대기 음료 {1}잔', ticket.ahead, ticket.cups);
-        if (changed && !$('#timeout').open) VoiceGuide.repeat();
-        if (ticket.status === '완료') clearInterval(poll);
-    },
-    async refresh() {
-        try { this.update(await api('ticket', { key: state.key })); }
-        catch { $('#ahead').textContent = t('대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
     }
 };
 SettingsView.init();
@@ -291,7 +282,6 @@ $('#checkout').onclick = () => PaymentView.open();
 $('#confirm').onclick = () => PaymentView.pay();
 $('#pay').oncancel = e => { if (state.busy) e.preventDefault(); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { b.closest('dialog').close(); VoiceGuide.repeat(); });
-$('#check').onclick = () => TicketView.refresh();
 $('#yes').onclick = () => { $('#receipt').hidden = false; VoiceGuide.repeat(); };
 $('#no').onclick = () => { $('#receipt').hidden = true; toast(t('영수증을 발급하지 않았습니다.')); };
 $('#again').onclick = () => location.reload();
@@ -303,8 +293,12 @@ $('#timeout').oncancel = e => e.preventDefault();
 setInterval(() => {
     if (state.busy) return;
     if (!$('#welcome').hidden && !SettingsView.easy && !VoiceGuide.enabled && pack.language === 'ko') return;
-    const left = 100 - Math.floor((Date.now() - lastAction) / 1000);
+    const ordered = !$('#ticket').hidden;
+    // 주문 완료 화면은 15초, 음성 안내를 듣는 손님에게는 40초 동안 보여 준다.
+    const limit = !ordered ? 100 : VoiceGuide.enabled ? 40 : 15;
+    const left = limit - Math.floor((Date.now() - lastAction) / 1000);
     if (left <= 0) location.reload();
+    else if (ordered) $('#back').textContent = t('{0}초 후 처음 화면으로 돌아갑니다.', left);
     else if (left <= 10) {
         $('#timer').textContent = t('{0}초 후 처음 화면으로 돌아갑니다.', left);
         if (!$('#timeout').open) { $('#timeout').showModal(); VoiceGuide.repeat(); }
