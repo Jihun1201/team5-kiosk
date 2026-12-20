@@ -94,7 +94,7 @@ const MenuView = {
         $('#grid').replaceChildren(...list.map(m => {
             const card = button('', () => this.onSelectMenu(m));
             card.className = 'card'; card.disabled = m.sold;
-            const reason = m.matches ? t('일치') + ' · ' + m.matches.map(k => t(k)).join(' · ') : m.hot ? 'ICE / HOT' : 'ICE ONLY';
+            const reason = m.matches ? t('일치') + ' · ' + m.matches.map(k => t(k)).join(' · ') : t(m.hot ? 'ICE / HOT' : 'ICE ONLY');
             card.innerHTML = drink(m.id) + '<div class="copy"><strong>' + escapeText(t(m.name)) + '</strong><b>' +
                 (m.sold ? t('품절') : won(m.price)) + '</b><small>' + escapeText(reason) + '</small></div>';
             return card;
@@ -229,7 +229,8 @@ const TicketView = {
     }
 };
 SettingsView.init();
-$('#art').innerHTML = drink(3);
+// 메뉴 목록의 3번 그림과 색상 id가 겹치지 않게 한다.
+$('#art').innerHTML = drink(3).replaceAll('g3', 'gArt');
 // 메뉴가 변경된 경우에만 화면을 갱신한다. 변경된 항목을 임의의 가격으로 결제하지 않는다.
 let syncing = false;
 async function refreshMenu() {
@@ -294,8 +295,8 @@ setInterval(() => {
     if (state.busy) return;
     if (!$('#welcome').hidden && !SettingsView.easy && !VoiceGuide.enabled && pack.language === 'ko') return;
     const ordered = !$('#ticket').hidden;
-    // 주문 완료 화면은 15초, 음성 안내를 듣는 손님에게는 40초 동안 보여 준다.
-    const limit = !ordered ? 100 : VoiceGuide.enabled ? 40 : 15;
+    // 주문 완료 화면은 15초, 쉬운 모드는 30초, 음성 안내를 듣는 손님에게는 40초 동안 보여 준다.
+    const limit = ordered ? (VoiceGuide.enabled ? 40 : SettingsView.easy ? 30 : 15) : SettingsView.easy ? 180 : 100;
     const left = limit - Math.floor((Date.now() - lastAction) / 1000);
     if (left <= 0) location.reload();
     else if (ordered) $('#back').textContent = t('{0}초 후 처음 화면으로 돌아갑니다.', left);
