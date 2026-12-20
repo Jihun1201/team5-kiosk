@@ -48,12 +48,11 @@
 <h2 id="editTitle">메뉴 등록</h2>
 <label>메뉴 이름<input name="name" required maxlength="60" placeholder="예) 유자차"></label>
 <label>영어 이름<input name="en" required maxlength="60" pattern="[^ㄱ-ㅎㅏ-ㅣ가-힣]*" title="영어로 입력해 주세요. 영어 화면에 표시됩니다." placeholder="예) Yuzu Tea"></label>
-<div class="bar"><label>카테고리<input name="category" list="categories" required maxlength="20"></label>
-<datalist id="categories"></datalist>
+<div class="bar"><label>카테고리<select name="category" required><option value="">선택하세요</option><option>커피</option><option>라떼</option><option>에이드</option><option>스무디</option></select></label>
 <label>가격 (원)<input name="price" type="number" required min="1" max="99999"></label></div>
 <p id="priceGroup"></p>
-<label>추천 키워드 (쉼표로 구분)<input name="keywords" required maxlength="120" placeholder="상큼한, 달콤한, 카페인 없음"></label>
-<p id="translated"></p>
+<p id="keywordTitle">추천 키워드 (하나 이상 선택)</p>
+<div class="bar checks" role="group" aria-labelledby="keywordTitle"><label><input type="checkbox" name="keyword" value="깔끔한"> 깔끔한</label><label><input type="checkbox" name="keyword" value="쌉쌀한"> 쌉쌀한</label><label><input type="checkbox" name="keyword" value="부드러운"> 부드러운</label><label><input type="checkbox" name="keyword" value="고소한"> 고소한</label><label><input type="checkbox" name="keyword" value="달콤한"> 달콤한</label><label><input type="checkbox" name="keyword" value="상큼한"> 상큼한</label><label><input type="checkbox" name="keyword" value="카페인"> 카페인</label><label><input type="checkbox" name="keyword" value="카페인 없음"> 카페인 없음</label></div>
 <p>아이스 · 레귤러 · 단품은 기본으로 제공합니다.</p>
 <div class="bar checks"><label><input type="checkbox" name="hot" checked> 핫</label><label><input type="checkbox" name="large" checked> 라지</label><label><input type="checkbox" name="cookie" checked> 쿠키 세트</label><label><input type="checkbox" name="sold"> 품절</label></div>
 <p id="editError" role="alert"></p><div class="bar"><button type="button" id="cancelEdit">취소</button><button class="primary" id="saveMenu">저장</button></div>

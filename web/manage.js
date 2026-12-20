@@ -1,6 +1,7 @@
 'use strict';
 const money=n=>n.toLocaleString('ko-KR')+'원';
 const field=name=>$('#editMenu').elements.namedItem(name);
+const keywordBoxes=[...$('#editMenu').querySelectorAll('[name=keyword]')];
 const flags=['hot','large','cookie','sold'];
 const buttons=[...$('#sections').children];
 const catalogChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('kiosk-menu'):null;
@@ -23,7 +24,6 @@ const MenuAdminView={
       const items=await (await request('menu')).json();
       if(v!==this.version)return;
       this.list=items;
-      $('#categories').replaceChildren(...[...new Set(items.map(m=>m.category))].map(c=>new Option(c,c)));
       this.draw(); $('#menuNote').textContent=note;
     } catch(e) { if(v===this.version)$('#menuNote').textContent=message(e); }
   },
@@ -60,19 +60,10 @@ const MenuAdminView={
     $('#editError').textContent='';
     if(m) {
       for(const k of ['name','en','category','price'])field(k).value=m[k];
-      field('keywords').value=m.keywords.join(', ');
+      for(const box of keywordBoxes)box.checked=m.keywords.includes(box.value);
       for(const k of flags)field(k).checked=m[k];
     }
-    field('price').oninput();$('#editor').showModal();this.showTranslated();
-  },
-  // 번역표에 있는 분류와 키워드는 영어 화면에서도 영어로 표시된다.
-  async showTranslated() {
-    try {
-      this.words??=(await (await request('language/en')).json()).words;
-      const known=list=>[...new Set(list)].filter(x=>Object.hasOwn(this.words,x)).join(', ');
-      $('#translated').textContent='영어로도 표시되는 카테고리: '+known(this.list.map(m=>m.category))+
-        ' / 키워드: '+known(this.list.flatMap(m=>m.keywords))+'. 새로 만든 말은 영어 화면에도 그대로 나옵니다.';
-    } catch { $('#translated').textContent=''; }
+    field('price').oninput();$('#editor').showModal();
   },
   async save(m,remove=false) {
     if(this.busy)return;
@@ -104,10 +95,11 @@ field('price').oninput=()=>{
 $('#editMenu').onsubmit=e=>{
   e.preventDefault();
   const m={...MenuAdminView.edit};
-  for(const k of ['name','en','category','keywords','price'])m[k]=field(k).value.trim();
+  for(const k of ['name','en','category','price'])m[k]=field(k).value.trim();
+  m.keywords=keywordBoxes.filter(box=>box.checked).map(box=>box.value);
   for(const k of flags)m[k]=field(k).checked;
-  if(!m.name||!m.en||!m.category||m.category==='전체'||m.keywords.split(',').some(k=>!k.trim())){
-    $('#editError').textContent='이름, 영어 이름, 분류와 키워드를 빠짐없이 입력하세요. 전체는 분류로 사용할 수 없습니다.';return;
+  if(!m.name||!m.en||!m.category||!m.keywords.length){
+    $('#editError').textContent='이름과 영어 이름을 입력하고 카테고리와 키워드를 고르세요.';return;
   }
   MenuAdminView.save(m);
 };

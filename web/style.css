@@ -44,7 +44,9 @@ td:last-child,th:last-child{text-align:center}td:last-child{color:#687971}
 #editMenu h2{margin:0}
 #editMenu label{margin:10px 0 0;flex:1}
 #editMenu input{margin-top:5px;height:44px}
+#editMenu select{display:block;width:100%;height:44px;margin-top:5px;padding:0 12px;font:inherit;font-weight:400;color:inherit;background:white;border:1px solid #ccd8d2;border-radius:9px}
 #editMenu .checks{flex-wrap:wrap;gap:10px}
+#editMenu #keywordTitle{margin:10px 0 5px;color:inherit;font-weight:bold}
 #editMenu .checks label{flex:auto;white-space:nowrap;margin:0}
 #editMenu input[type=checkbox]{margin:0;width:17px;height:17px;display:inline;vertical-align:middle;accent-color:var(--green)}
 #editMenu button{flex:1}

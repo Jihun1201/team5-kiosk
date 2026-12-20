@@ -27,8 +27,8 @@ class ManagementTest {
         try(var c=db.open()){c.createStatement().execute("SHUTDOWN");}
     }
     private Map<String,String> tea() {
-        return new HashMap<>(Map.of("action","create","name","유자차","en","Yuzu Tea","price","4100","category","차",
-                "keywords","유자, 상큼한,유자","hot","1","cookie","0","large","1","sold","0"));
+        return new HashMap<>(Map.of("action","create","name","유자차","en","Yuzu Tea","price","4100","category","에이드",
+                "keywords","달콤한, 상큼한,달콤한","hot","1","cookie","0","large","1","sold","0"));
     }
     private Map<String,String> change(int id,int rev,String action) {
         var f=tea();f.put("action",action);f.put("id",""+id);f.put("rev",""+rev);return f;
@@ -51,10 +51,10 @@ class ManagementTest {
     @Test void M01_createAndRecommend() throws Exception {
         assertTrue(admin.change(tea()));
         var m=menus.findAllMenus().get(14);
-        assertEquals(List.of("유자","상큼한"),m.keywords());
+        assertEquals(List.of("달콤한","상큼한"),m.keywords());
         var rec=new RecommendController(menus,new OrderDao(db));
-        assertEquals(m,rec.recommend("mid",Set.of("유자")).get(0).menu());
-        assertTrue(rec.recommend("low",Set.of("유자")).isEmpty());
+        assertTrue(rec.recommend("mid",Set.of("달콤한","상큼한")).stream().anyMatch(d->d.menu().equals(m)));
+        assertTrue(rec.recommend("low",Set.of("달콤한","상큼한")).stream().noneMatch(d->d.menu().equals(m)));
     }
     @Test void M02_invalidFields() throws Exception {
         for(String key:tea().keySet()) {
@@ -90,7 +90,7 @@ class ManagementTest {
         admin.change(tea());
         var f=change(15,1,"update");f.put("sold","1");admin.change(f);
         assertThrows(IllegalArgumentException.class,()->cart.validate("15,1,ice,R,0"));
-        assertTrue(new RecommendController(menus,new OrderDao(db)).recommend("all",Set.of("유자")).isEmpty());
+        assertTrue(new RecommendController(menus,new OrderDao(db)).recommend("all",Set.of("달콤한","상큼한")).stream().noneMatch(d->d.menu().menuId()==15));
         assertTrue(admin.change(change(15,2,"update")));
         assertEquals(4100,cart.validate("15,1,ice,R,0").get(0).unitPrice());
     }
@@ -153,6 +153,48 @@ class ManagementTest {
         assertTrue(admin.change(f));
         db.initialize();
         assertEquals("Black Coffee",menus.findAllMenus().get(0).englishName());
+    }
+    @Test void M10_fixedKeywords() throws Exception {
+        var pack=LanguagePack.load();
+        String html=java.nio.file.Files.readString(java.nio.file.Path.of("web/index.html"));
+        for(String k:MenuAdminController.KEYWORDS) {
+            assertTrue(pack.words().containsKey(k),k);
+            assertTrue(html.contains("name=\"keyword\" value=\""+k+"\""),k);
+        }
+        for(var m:menus.findAllMenus())assertTrue(MenuAdminController.KEYWORDS.containsAll(m.keywords()),m.menuName());
+        for(String bad:List.of("시원한","달콤한,시원한","달콤한,","")) {
+            var f=tea();f.put("keywords",bad);
+            assertThrows(IllegalArgumentException.class,()->admin.change(f),bad);
+        }
+        // 전에 직접 만든 키워드가 있는 메뉴도 품절 처리와 수정을 할 수 있다.
+        assertTrue(admin.change(tea()));
+        try(var c=db.open()){c.createStatement().execute("UPDATE menus SET keywords='시원한' WHERE menu_id=15");}
+        var f=change(15,1,"update");f.put("keywords","시원한");f.put("sold","1");
+        assertTrue(admin.change(f));
+        assertTrue(admin.change(change(15,2,"update")));
+        var g=change(15,3,"update");g.put("keywords","시원한");
+        assertThrows(IllegalArgumentException.class,()->admin.change(g));
+    }
+    @Test void M11_fixedCategories() throws Exception {
+        var pack=LanguagePack.load();
+        String html=java.nio.file.Files.readString(java.nio.file.Path.of("web/index.html"));
+        for(String c:MenuAdminController.CATEGORIES) {
+            assertTrue(pack.words().containsKey(c),c);
+            assertTrue(html.contains("<option>"+c+"</option>"),c);
+        }
+        for(var m:menus.findAllMenus())assertTrue(MenuAdminController.CATEGORIES.contains(m.category()),m.menuName());
+        for(String bad:List.of("디저트","전체","커피류","")) {
+            var f=tea();f.put("category",bad);
+            assertThrows(IllegalArgumentException.class,()->admin.change(f),bad);
+        }
+        // 전에 직접 만든 카테고리의 메뉴도 품절 처리와 수정을 할 수 있다.
+        assertTrue(admin.change(tea()));
+        try(var c=db.open()){c.createStatement().execute("UPDATE menus SET category='디저트' WHERE menu_id=15");}
+        var f=change(15,1,"update");f.put("category","디저트");f.put("sold","1");
+        assertTrue(admin.change(f));
+        assertTrue(admin.change(change(15,2,"update")));
+        var g=change(15,3,"update");g.put("category","디저트");
+        assertThrows(IllegalArgumentException.class,()->admin.change(g));
     }
     @Test void S01_noSales() throws Exception {
         assertEquals(402,pay("1,1,ice,R,0",3200,"reject"));
