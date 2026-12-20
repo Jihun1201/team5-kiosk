@@ -147,11 +147,14 @@ public final class Server implements AutoCloseable {
         }
         Session s = sessions.get(token);
         if (s == null) { reply(x, 401, "다시 로그인해 주세요."); return; }
+
         if (post && path.equals("/api/manage-menu")) {
             // 승인 처리 도중 메뉴 가격이나 판매 상태가 바뀌지 않게 한다.
             boolean ok;
             synchronized (checkout) { ok=menuAdmin.change(form); }
             if (ok) reply(x,200,"OK");
+            else if ("delete".equals(form.get("action")))
+                reply(x,409,"진행 중인 주문이 있는 메뉴이거나 이미 삭제된 메뉴입니다. 주문 상태를 먼저 확인해 주세요.");
             else reply(x,409,"중복된 이름이거나 다른 화면에서 변경한 메뉴입니다. 목록을 다시 확인해 주세요.");
         } else if (post && path.equals("/api/sales")) {
             send(x,200,"application/json",sales.summary(form.getOrDefault("period",""),form.getOrDefault("date","")));
@@ -171,7 +174,7 @@ public final class Server implements AutoCloseable {
         return """
                 {"id":%d,"menu":"%s","qty":%d,"type":"%s","time":"%s","status":"%s","total":%d,"method":%s,"items":%s}
                 """.formatted(o.orderId(), menu, o.quantity(), o.diningType(), o.orderedAt(), o.status(),
-                        o.total(),Json.q(o.method()),o.itemsJson());
+                o.total(),Json.q(o.method()),o.itemsJson());
     }
 
     /** 프로젝트 루트에서 실행한다. 선택 인자는 포트 번호이다. */
