@@ -3,7 +3,6 @@
 오후커피|Ohu Coffee
 오후커피 5호점|Store 05
 처음으로|Start over
-관리자 ↗|Staff ↗
 어디에서|How would you
 즐기시겠어요?|like your order?
 매장 이용 또는 포장을 선택해 주세요.|Choose dine-in or takeaway to start.

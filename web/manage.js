@@ -167,15 +167,3 @@ document.addEventListener('admin-reset',()=>{
   MenuAdminView.version++;MenuAdminView.list=[];$('#findMenu').value='';
   SalesView.reset();SalesView.toggle(false);selectPane('ordersPane');
 });
-
-window.name = 'kiosk-admin';
-const shopLink = [...document.querySelectorAll('a')].find(a => a.getAttribute('href') === '/' || a.getAttribute('href') === '/order');
-if (shopLink) {
-    shopLink.removeAttribute('rel');
-    shopLink.target = 'kiosk-shop';
-    shopLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        const win = window.open('/', 'kiosk-shop');
-        if (win) win.focus();
-    });
-}

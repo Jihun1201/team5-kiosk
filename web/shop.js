@@ -310,15 +310,3 @@ setInterval(() => {
         if (!$('#timeout').open) { $('#timeout').showModal(); VoiceGuide.repeat(); }
     }
 }, 500);
-
-window.name = 'kiosk-shop';
-const adminLink = document.getElementById('admin');
-if (adminLink) {
-    adminLink.removeAttribute('rel');
-    adminLink.target = 'kiosk-admin';
-    adminLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        const win = window.open('/admin', 'kiosk-admin');
-        if (win) win.focus();
-    });
-}

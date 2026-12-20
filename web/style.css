@@ -25,8 +25,6 @@ td:last-child,th:last-child{text-align:center}td:last-child{color:#687971}
 .접수{background:#ffedd6;color:#904200}.준비중{background:#dcf1e9;color:#125c48}
 .btnChangeStatus{min-width:104px;padding:7px 11px}
 #notice,#empty{text-align:center;font-size:15px;font-weight:bold}
-.customer{margin-left:auto;color:var(--green);font-size:14px;text-decoration:none;font-weight:bold}
-.customer+#logout{margin-left:0}
 #orderTable td div span{display:block;color:#52645b;font-size:13px;font-weight:400}
 #orderTable td div+div{margin-top:5px}
 .paid{font-size:13px;color:var(--green)}
