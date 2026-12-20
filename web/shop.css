@@ -40,6 +40,7 @@ select{width:100%;padding:8px;margin-top:5px;border:1px solid var(--edge);border
 #ticket{max-width:570px;margin:5vh auto;text-align:center;padding:38px}
 #ticket h1{margin:15px auto}#num{display:block;font-size:68px;color:var(--green);line-height:1.2}
 #ticket .choices{justify-content:center}#back{min-height:21px;margin:14px 0 0}
+#timeout{text-align:center}#stay{display:block;margin:18px auto 0}
 hr{margin:24px 0;border:none;border-top:1px dashed #b9cbbf}
 #receipt,#bill{text-align:left}#receipt{border-top:1px dashed #c4cac5;margin-top:16px;padding-top:10px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#173d32;color:#fff;padding:14px 24px;border-radius:14px;z-index:5;max-width:94%}
