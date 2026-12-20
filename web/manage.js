@@ -33,7 +33,7 @@ const MenuAdminView={
     for(const m of this.list) {
       if(!(m.name+' '+m.category).toLowerCase().includes(q))continue;
       const row=tbody.insertRow(), label=row.insertCell();
-      label.textContent=m.name;small(label,m.category+' · #'+m.id);
+      label.textContent=m.name;small(label,m.category+' · #'+m.id+(m.en?' · '+m.en:''));
       row.insertCell().textContent=money(m.price);
       const opts=row.insertCell();
       opts.textContent=[m.hot?'아이스·핫':'아이스',m.large?'라지':'',m.cookie?'쿠키 세트':''].filter(Boolean).join(' / ');
@@ -59,11 +59,20 @@ const MenuAdminView={
     $('#editTitle').textContent=m?'메뉴 수정':'메뉴 등록';
     $('#editError').textContent='';
     if(m) {
-      for(const k of ['name','category','price'])field(k).value=m[k];
+      for(const k of ['name','en','category','price'])field(k).value=m[k];
       field('keywords').value=m.keywords.join(', ');
       for(const k of flags)field(k).checked=m[k];
     }
-    field('price').oninput();$('#editor').showModal();
+    field('price').oninput();$('#editor').showModal();this.showTranslated();
+  },
+  // 번역표에 있는 분류와 키워드는 영어 화면에서도 영어로 표시된다.
+  async showTranslated() {
+    try {
+      this.words??=(await (await request('language/en')).json()).words;
+      const known=list=>[...new Set(list)].filter(x=>Object.hasOwn(this.words,x)).join(', ');
+      $('#translated').textContent='영어로도 표시되는 카테고리: '+known(this.list.map(m=>m.category))+
+        ' / 키워드: '+known(this.list.flatMap(m=>m.keywords))+'. 새로 만든 말은 영어 화면에도 그대로 나옵니다.';
+    } catch { $('#translated').textContent=''; }
   },
   async save(m,remove=false) {
     if(this.busy)return;
@@ -95,10 +104,10 @@ field('price').oninput=()=>{
 $('#editMenu').onsubmit=e=>{
   e.preventDefault();
   const m={...MenuAdminView.edit};
-  for(const k of ['name','category','keywords','price'])m[k]=field(k).value.trim();
+  for(const k of ['name','en','category','keywords','price'])m[k]=field(k).value.trim();
   for(const k of flags)m[k]=field(k).checked;
-  if(!m.name||!m.category||m.category==='전체'||m.keywords.split(',').some(k=>!k.trim())){
-    $('#editError').textContent='이름, 분류와 키워드를 빠짐없이 입력하세요. 전체는 분류로 사용할 수 없습니다.';return;
+  if(!m.name||!m.en||!m.category||m.category==='전체'||m.keywords.split(',').some(k=>!k.trim())){
+    $('#editError').textContent='이름, 영어 이름, 분류와 키워드를 빠짐없이 입력하세요. 전체는 분류로 사용할 수 없습니다.';return;
   }
   MenuAdminView.save(m);
 };

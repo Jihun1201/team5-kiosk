@@ -3,6 +3,8 @@ const $ = selector => document.querySelector(selector);
 const won = n => pack.language === 'en' ? '₩' + n.toLocaleString('en-US') : n.toLocaleString('ko-KR') + '원';
 const escapeText = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const state = { menu: [], cart: [], keys: new Set(), range: 'all', method: 'card', busy: false, type: '', key: null };
+// 영어 화면에서는 점주가 입력한 영어 이름을 먼저 쓰고, 없으면 기본 번역이나 등록한 이름을 쓴다.
+const menuName = name => (pack.language === 'en' && state.menu.find(m => m.name === name)?.en) || t(name);
 const total = () => state.cart.reduce((n, line) => n + line.unit * line.qty, 0);
 let toastTimer, lastAction = Date.now(), generation = 0;
 function toast(text) {
@@ -95,7 +97,7 @@ const MenuView = {
             const card = button('', () => this.onSelectMenu(m));
             card.className = 'card'; card.disabled = m.sold;
             const reason = m.matches ? t('일치') + ' · ' + m.matches.map(k => t(k)).join(' · ') : t(m.hot ? 'ICE / HOT' : 'ICE ONLY');
-            card.innerHTML = drink(m.id) + '<div class="copy"><strong>' + escapeText(t(m.name)) + '</strong><b>' +
+            card.innerHTML = drink(m.id) + '<div class="copy"><strong>' + escapeText(menuName(m.name)) + '</strong><b>' +
                 (m.sold ? t('품절') : won(m.price)) + '</b><small>' + escapeText(reason) + '</small></div>';
             return card;
         }));
@@ -103,7 +105,7 @@ const MenuView = {
     onSelectMenu(m) {
         if (m.sold) return;
         this.current = m; this.qty = 1; $('#pick').reset();
-        $('#name').textContent = t(m.name);
+        $('#name').textContent = menuName(m.name);
         $('#detail').innerHTML = '<p>' + won(m.price) + ' &nbsp; ' + escapeText(m.keywords.map(k => t(k)).join(' · ')) + '</p>';
         $('#temps').innerHTML = '<label><input type="radio" name="temp" value="ice" checked> ' + t('아이스') + '</label>' +
             (m.hot ? '<label><input type="radio" name="temp" value="hot"> ' + t('핫') + '</label>' : '');
@@ -162,7 +164,7 @@ const CartView = {
         if (old && old.qty + item.qty > 20) { alert(t('동일한 옵션은 최대 20잔까지 담을 수 있습니다.')); return; }
         if (!old && state.cart.length >= 30) { alert(t('서로 다른 메뉴와 옵션은 30건까지 담을 수 있습니다.')); return; }
         if (old) old.qty += item.qty; else state.cart.push(item);
-        $('#options').close(); this.draw(); toast(t('{0} {1}잔을 담았습니다.', t(item.name), item.qty));
+        $('#options').close(); this.draw(); toast(t('{0} {1}잔을 담았습니다.', menuName(item.name), item.qty));
     },
     draw(keepKey = false) {
         if (!keepKey) state.key = null;
@@ -170,14 +172,14 @@ const CartView = {
         if (!state.cart.length) $('#lines').innerHTML = '<p>' + escapeText(t('원하는 음료를 담아 주세요.')) + '</p>';
         state.cart.forEach((item, i) => {
             const div = document.createElement('div'); div.className = 'item';
-            div.innerHTML = '<strong>' + escapeText(t(item.name)) + '</strong><p>' + escapeText(translateOptions(item.options)) + '</p>';
+            div.innerHTML = '<strong>' + escapeText(menuName(item.name)) + '</strong><p>' + escapeText(translateOptions(item.options)) + '</p>';
             const bar = document.createElement('div'); bar.className = 'bar';
             const dec = button('−', () => { item.qty--; this.draw(); }), inc = button('+', () => { item.qty++; this.draw(); });
             dec.disabled = item.qty <= 1; inc.disabled = item.qty >= 20;
             const remove = button('삭제', () => { state.cart.splice(i, 1); this.draw(); }); remove.className = 'remove';
             const sum = document.createElement('b'); sum.textContent = won(item.qty * item.unit);
-            dec.setAttribute('aria-label', t(item.name) + ' ' + t('수량 감소'));
-            inc.setAttribute('aria-label', t(item.name) + ' ' + t('수량 증가'));
+            dec.setAttribute('aria-label', menuName(item.name) + ' ' + t('수량 감소'));
+            inc.setAttribute('aria-label', menuName(item.name) + ' ' + t('수량 증가'));
             bar.append(dec, String(item.qty), inc, remove, sum); div.append(bar); $('#lines').append(div);
         });
         const n = state.cart.reduce((s, i) => s + i.qty, 0);
@@ -188,7 +190,7 @@ const CartView = {
     }
 };
 function bill(items, amount) {
-    return items.map(i => '<div class="item"><b>' + escapeText(t(i.name)) + ' × ' + i.qty + ' · ' + won(i.unit * i.qty) +
+    return items.map(i => '<div class="item"><b>' + escapeText(menuName(i.name)) + ' × ' + i.qty + ' · ' + won(i.unit * i.qty) +
         '</b><p>' + escapeText(translateOptions(i.options)) + '</p></div>').join('') + '<div class="bar sum">' + t('합계') + '<strong>' + won(amount) + '</strong></div>';
 }
 const PaymentView = {

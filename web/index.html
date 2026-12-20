@@ -47,11 +47,13 @@
 <dialog id="editor"><form id="editMenu">
 <h2 id="editTitle">메뉴 등록</h2>
 <label>메뉴 이름<input name="name" required maxlength="60" placeholder="예) 유자차"></label>
+<label>영어 이름<input name="en" required maxlength="60" pattern="[^ㄱ-ㅎㅏ-ㅣ가-힣]*" title="영어로 입력해 주세요. 영어 화면에 표시됩니다." placeholder="예) Yuzu Tea"></label>
 <div class="bar"><label>카테고리<input name="category" list="categories" required maxlength="20"></label>
 <datalist id="categories"></datalist>
 <label>가격 (원)<input name="price" type="number" required min="1" max="99999"></label></div>
 <p id="priceGroup"></p>
 <label>추천 키워드 (쉼표로 구분)<input name="keywords" required maxlength="120" placeholder="상큼한, 달콤한, 카페인 없음"></label>
+<p id="translated"></p>
 <p>아이스 · 레귤러 · 단품은 기본으로 제공합니다.</p>
 <div class="bar checks"><label><input type="checkbox" name="hot" checked> 핫</label><label><input type="checkbox" name="large" checked> 라지</label><label><input type="checkbox" name="cookie" checked> 쿠키 세트</label><label><input type="checkbox" name="sold"> 품절</label></div>
 <p id="editError" role="alert"></p><div class="bar"><button type="button" id="cancelEdit">취소</button><button class="primary" id="saveMenu">저장</button></div>

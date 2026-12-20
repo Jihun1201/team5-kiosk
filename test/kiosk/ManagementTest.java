@@ -27,7 +27,7 @@ class ManagementTest {
         try(var c=db.open()){c.createStatement().execute("SHUTDOWN");}
     }
     private Map<String,String> tea() {
-        return new HashMap<>(Map.of("action","create","name","유자차","price","4100","category","차",
+        return new HashMap<>(Map.of("action","create","name","유자차","en","Yuzu Tea","price","4100","category","차",
                 "keywords","유자, 상큼한,유자","hot","1","cookie","0","large","1","sold","0"));
     }
     private Map<String,String> change(int id,int rev,String action) {
@@ -118,6 +118,41 @@ class ManagementTest {
         assertTrue(admin.change(change(6,1,"delete")));
         assertTrue(admin.change(change(3,1,"delete")));
         assertTrue(admin.change(change(4,1,"delete")),"주문이 없는 메뉴");
+    }
+    @Test void M08_englishName() throws Exception {
+        assertTrue(menus.findAllMenus().stream().noneMatch(m->m.englishName().isEmpty()));
+        assertTrue(admin.change(tea()));
+        assertEquals("Yuzu Tea",menus.findAllMenus().get(14).englishName());
+        var f=change(15,1,"update");f.put("en"," Honey \"Yuzu\" Tea ");
+        assertTrue(admin.change(f));
+        var m=menus.findAllMenus().get(14);
+        assertEquals("Honey \"Yuzu\" Tea",m.englishName());
+        assertEquals("유자차",m.menuName());
+        assertTrue(m.json().contains("\"en\":\"Honey \\\"Yuzu\\\" Tea\""),m.json());
+        for(String bad:List.of(""," ","유자 Tea","a".repeat(61),"Yuzu\nTea")) {
+            var g=change(15,2,"update");g.put("en",bad);
+            assertThrows(IllegalArgumentException.class,()->admin.change(g),bad);
+        }
+    }
+    @Test void M09_menusWithoutEnglishName() throws Exception {
+        assertTrue(admin.change(tea()));
+        // 영어 이름 열이 없던 기존 DB를 다시 여는 상황이다.
+        try(var c=db.open()){c.createStatement().execute("ALTER TABLE menus DROP COLUMN name_en");}
+        db.initialize();
+        var all=menus.findAllMenus();
+        assertEquals(15,all.size());
+        assertEquals("Americano",all.get(0).englishName());
+        assertEquals("",all.get(14).englishName());
+        var f=change(15,1,"update");f.put("en","");f.put("sold","1");
+        assertTrue(admin.change(f));
+        assertTrue(menus.findAllMenus().get(14).isSoldOut());
+        assertTrue(admin.change(change(15,2,"update")));
+        assertEquals("Yuzu Tea",menus.findAllMenus().get(14).englishName());
+        // 점주가 바꾼 영어 이름은 재시작해도 유지한다.
+        f=change(1,1,"update");f.put("name","아메리카노");f.put("en","Black Coffee");
+        assertTrue(admin.change(f));
+        db.initialize();
+        assertEquals("Black Coffee",menus.findAllMenus().get(0).englishName());
     }
     @Test void S01_noSales() throws Exception {
         assertEquals(402,pay("1,1,ice,R,0",3200,"reject"));

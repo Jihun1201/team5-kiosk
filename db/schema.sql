@@ -41,6 +41,7 @@ ALTER TABLE menus ADD COLUMN IF NOT EXISTS large_ok BOOLEAN DEFAULT TRUE NOT NUL
 ALTER TABLE menus ADD COLUMN IF NOT EXISTS cookie_ok BOOLEAN DEFAULT TRUE NOT NULL;
 ALTER TABLE menus ADD COLUMN IF NOT EXISTS deleted BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE menus ADD COLUMN IF NOT EXISTS revision INT DEFAULT 1 NOT NULL;
+ALTER TABLE menus ADD COLUMN IF NOT EXISTS name_en VARCHAR(60) DEFAULT '' NOT NULL;
 CREATE SEQUENCE IF NOT EXISTS menu_number START WITH 15;
 INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out) SELECT * FROM (VALUES
   (1,'아메리카노','커피',3200,'깔끔한,쌉쌀한,카페인',TRUE,FALSE),
@@ -58,6 +59,24 @@ INSERT INTO menus(menu_id,name,category,price,keywords,hot,sold_out) SELECT * FR
   (13,'망고 스무디','스무디',5400,'달콤한,부드러운,카페인 없음',FALSE,FALSE),
   (14,'블루베리 스무디','스무디',5500,'상큼한,달콤한,카페인 없음',FALSE,TRUE)
 ) AS m(id,n,c,p,k,h,s) WHERE NOT EXISTS(SELECT 1 FROM menus WHERE menu_id=m.id);
+-- 영어 이름이 비어 있는 기본 메뉴만 채운다. 점주가 이름이나 영어 이름을 바꾼 메뉴는 유지한다.
+MERGE INTO menus t USING (VALUES
+  (1,'아메리카노','Americano'),
+  (2,'카페 라떼','Caffè Latte'),
+  (3,'바닐라 라떼','Vanilla Latte'),
+  (4,'카페 모카','Caffè Mocha'),
+  (5,'헤이즐넛 라떼','Hazelnut Latte'),
+  (6,'말차 라떼','Matcha Latte'),
+  (7,'초코 라떼','Chocolate Latte'),
+  (8,'흑임자 라떼','Black Sesame Latte'),
+  (9,'자몽 에이드','Sparkling Grapefruit'),
+  (10,'레몬 에이드','Sparkling Lemon'),
+  (11,'청포도 에이드','Sparkling Green Grape'),
+  (12,'딸기 스무디','Strawberry Smoothie'),
+  (13,'망고 스무디','Mango Smoothie'),
+  (14,'블루베리 스무디','Blueberry Smoothie')
+) AS e(id,n,en) ON t.menu_id=e.id AND t.name=e.n AND t.name_en=''
+WHEN MATCHED THEN UPDATE SET name_en=e.en;
 CREATE TABLE IF NOT EXISTS order_items (
   order_id INT REFERENCES orders(order_id), line_no INT,
   menu_id INT NOT NULL REFERENCES menus(menu_id), name VARCHAR(60) NOT NULL,

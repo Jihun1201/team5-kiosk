@@ -28,12 +28,17 @@ public record MenuAdminController(MenuDao menus) {
         Json.require(create || action.equals("update"));
         String name=field(form,"name",60), category=field(form,"category",20);
         Json.require(!name.startsWith("__deleted__") && !category.equals("전체"));
+        // 영어 이름은 필수이다. 이 항목이 생기기 전에 등록한 메뉴만 빈 값으로 품절 상태를 바꿀 수 있다.
+        boolean old=!create && form.getOrDefault("en","").isBlank() && menus.findAllMenus().stream()
+                .anyMatch(m -> m.menuId()==id && m.englishName().isEmpty());
+        String english=old ? "" : field(form,"en",60);
+        Json.require(english.codePoints().noneMatch(c -> Character.UnicodeScript.of(c)==Character.UnicodeScript.HANGUL));
         int price=Integer.parseInt(field(form,"price",5));
         Json.require(price>0 && price<=99999);
         var keys=Arrays.stream(field(form,"keywords",120).split(",",-1))
                 .map(String::strip).distinct().toList();
         Json.require(keys.stream().noneMatch(String::isBlank));
         return menus.save(new MenuDto(id,name,category,price,keys,flag(form,"hot"),
-                flag(form,"sold"),flag(form,"large"),flag(form,"cookie"),rev));
+                flag(form,"sold"),flag(form,"large"),flag(form,"cookie"),rev,english));
     }
 }
