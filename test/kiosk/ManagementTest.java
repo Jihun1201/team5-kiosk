@@ -44,6 +44,10 @@ class ManagementTest {
         orders.changeStatus(id,"접수","준비중","owner");
         assertTrue(orders.changeStatus(id,"준비중","완료","owner"));
     }
+    /** 오늘 날짜로 만들어지는 초기 예시 주문을 다른 날로 옮겨 기간별 매출 검사와 섞이지 않게 한다. */
+    private void samplesOn(String time) throws Exception {
+        for(int id=101;id<=107;id++) date(id,time);
+    }
     private void date(int id,String time) throws Exception {
         try(var c=db.open();var ps=c.prepareStatement("UPDATE orders SET ordered_at=? WHERE order_id=?")) {
             ps.setString(1,time);ps.setInt(2,id);assertEquals(1,ps.executeUpdate());
@@ -223,11 +227,13 @@ class ManagementTest {
         assertEquals("mint",menus.findAllMenus().get(1).color());
     }
     @Test void S01_noSales() throws Exception {
+        samplesOn("2026-10-01 12:00:00");
         assertEquals(402,pay("1,1,ice,R,0",3200,"reject"));
         assertEquals(503,pay("1,1,ice,R,0",3200,"error"));
         assertEquals("{\"count\":0,\"cups\":0,\"total\":0,\"rows\":[]}",sales.summary("day",LocalDate.now().toString()).strip());
     }
     @Test void S02_approvedOrderAndOptions() throws Exception {
+        samplesOn("2026-10-01 12:00:00");
         assertEquals(200,pay("1,1,ice,R,0;2,2,hot,L,1",15600,"ok"));
         date(108,"2026-12-31 23:59:59");
         var report=sales.summary("day","2026-12-31");
@@ -238,6 +244,7 @@ class ManagementTest {
         assertEquals(report,sales.summary("day","2026-12-31"));
     }
     @Test void S03_periodBoundary() throws Exception {
+        samplesOn("2026-10-01 12:00:00");
         for(int i=0;i<3;i++)assertEquals(200,pay("1,1,ice,R,0",3200,"ok"));
         date(108,"2026-12-01 00:00:00");date(109,"2026-12-31 23:59:59.999");date(110,"2027-01-01 00:00:00");
         assertTrue(sales.summary("month","2026-12").contains("\"total\":6400"));
@@ -245,6 +252,7 @@ class ManagementTest {
         assertTrue(sales.summary("month","2027-01").contains("\"total\":3200"));
     }
     @Test void S04_historicalPriceAndDeletion() throws Exception {
+        samplesOn("2026-10-01 12:00:00");
         admin.change(tea());
         assertEquals(200,pay("15,1,ice,R,0",4100,"ok"));date(108,"2026-11-01 10:00:00");
         var f=change(15,1,"update");f.put("name","생유자차");f.put("price","4300");admin.change(f);
@@ -254,6 +262,18 @@ class ManagementTest {
         assertTrue(admin.change(change(15,2,"delete")));
         assertTrue(sales.summary("day","2026-11-01").contains("\"name\":\"유자차\""));
         assertTrue(sales.summary("month","2026-11").contains("\"name\":\"생유자차\",\"qty\":2,\"amount\":8400"));
+    }
+    @Test void S06_samplePayments() throws Exception {
+        samplesOn("2026-10-01 12:00:00");
+        var report=sales.summary("day","2026-10-01");
+        assertTrue(report.contains("\"count\":7,\"cups\":11,\"total\":43300"),report);
+        assertTrue(report.contains("\"name\":\"아메리카노\",\"qty\":5,\"amount\":16000"),report);
+        db.initialize();
+        assertEquals(report,sales.summary("day","2026-10-01"));
+        try(var c=db.open();var rs=c.createStatement().executeQuery(
+                "SELECT COUNT(*),SUM(total) FROM orders WHERE order_id BETWEEN 101 AND 107 AND ticket IS NOT NULL AND method IS NOT NULL")) {
+            rs.next();assertEquals(7,rs.getInt(1));assertEquals(43300,rs.getInt(2));
+        }
     }
     @Test void S05_invalidDates() {
         assertThrows(IllegalArgumentException.class,()->sales.summary("week","2026-12"));

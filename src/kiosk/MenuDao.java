@@ -53,11 +53,8 @@ public record MenuDao(Database db) {
                 WHERE menu_id=? AND revision=? AND NOT deleted
                   AND NOT EXISTS (SELECT 1 FROM order_items i JOIN orders o ON o.order_id=i.order_id
                     WHERE i.menu_id=? AND o.status<>'완료')
-                  AND NOT EXISTS (SELECT 1 FROM orders o JOIN
-                """+OrderDao.SAMPLE_ITEMS+"""
-                   ON m.order_id=o.order_id WHERE m.menu_id=? AND o.ticket IS NULL AND o.status<>'완료')
                 """)) {
-            ps.setInt(1,id); ps.setInt(2,rev); ps.setInt(3,id); ps.setInt(4,id);
+            ps.setInt(1,id); ps.setInt(2,rev); ps.setInt(3,id);
             return ps.executeUpdate()==1;
         }
     }
