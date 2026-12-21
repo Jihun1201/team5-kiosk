@@ -86,3 +86,25 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 CREATE INDEX IF NOT EXISTS sales_date ON orders(ordered_at);
 
+
+-- 초기 예시 주문 101~107번에도 결제 기록을 넣어 주문 목록과 매출 통계가 일치하게 한다.
+-- 이미 만든 DB도 주문 상태와 시각은 그대로 두고, 결제 기록이 없을 때만 한 번 추가한다.
+INSERT INTO order_items(order_id,line_no,menu_id,name,options,qty,unit_price)
+SELECT s.id, 1, s.menu, s.item, '아이스 · 레귤러 · 단품', o.quantity, s.price
+FROM (VALUES
+ (101,1,'아메리카노',3200),
+ (102,3,'바닐라 라떼',4600),
+ (103,6,'말차 라떼',4900),
+ (104,2,'카페 라떼',4000),
+ (105,9,'자몽 에이드',4500),
+ (106,1,'아메리카노',3200),
+ (107,12,'딸기 스무디',5300)
+) AS s(id,menu,item,price)
+JOIN orders o ON o.order_id = s.id
+WHERE o.ticket IS NULL AND NOT EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = s.id);
+UPDATE orders o SET
+  total = (SELECT SUM(i.qty * i.unit_price) FROM order_items i WHERE i.order_id = o.order_id),
+  method = CASE WHEN o.order_id IN (102,105,107) THEN 'pay' ELSE 'card' END,
+  ticket = CAST(RANDOM_UUID() AS VARCHAR)
+WHERE o.order_id BETWEEN 101 AND 107 AND o.ticket IS NULL
+  AND EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.order_id);

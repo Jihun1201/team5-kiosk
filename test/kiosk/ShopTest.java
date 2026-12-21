@@ -143,7 +143,8 @@ class ShopTest {
             assertThrows(SQLException.class,()->checkout.checkout(form("ok")));
             assertEquals(7,orders.findAll().size());
             try (var lines=c.createStatement().executeQuery("SELECT COUNT(*) FROM order_items")) {
-                lines.next(); assertEquals(0,lines.getInt(1));
+                // 실패한 결제의 품목은 남지 않고 초기 예시 주문 7건의 품목만 있다.
+                lines.next(); assertEquals(7,lines.getInt(1));
             }
         }
     }
