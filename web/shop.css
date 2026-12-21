@@ -2,8 +2,6 @@ body{background:#f7f7f1;padding-bottom:54px}
 .wrap{width:min(1240px,93%)}button,select{font-size:16px;min-height:44px;touch-action:manipulation;cursor:pointer}
 button:disabled{cursor:not-allowed}button:focus-visible,a:focus-visible{outline:3px solid #db7b30;outline-offset:3px}
 #home,#clear,[data-close],#counter,.sum strong,#suggest{margin-left:auto}
-#admin{margin-left:auto;text-decoration:none;font-size:14px;color:#345849;font-weight:bold}
-#home:not([hidden])+#admin{margin-left:4px}
 #welcome{max-width:1030px;margin:7vh auto;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;background:#fff;border-radius:32px;overflow:hidden;box-shadow:0 18px 60px #113b3410}
 #art{background:radial-gradient(circle at 60% 27%,#fbe3b6,#f0c28a);display:grid;place-items:center;min-height:510px}
 #art svg{width:93%;height:auto}
@@ -40,8 +38,10 @@ input[type=radio]{accent-color:var(--green);display:inline;width:auto;height:aut
 select{width:100%;padding:8px;margin-top:5px;border:1px solid var(--edge);border-radius:9px;background:white}
 #failure{color:#a9381b;font-weight:bold}
 #ticket{max-width:570px;margin:5vh auto;text-align:center;padding:38px}
-#ticket h1{margin:15px auto}#num{display:block;font-size:68px;color:var(--green);line-height:1.2}
-#ticket .choices{justify-content:center}hr{margin:24px 0;border:none;border-top:1px dashed #b9cbbf}
+#ticket h1{margin:15px auto 8px}#slip{margin:0 0 18px;font-weight:bold}#num{display:block;font-size:68px;color:var(--green);line-height:1.2}
+#ticket .choices{justify-content:center}#back{min-height:21px;margin:14px 0 0}
+#timeout{text-align:center}#stay{display:block;margin:18px auto 0}
+hr{margin:24px 0;border:none;border-top:1px dashed #b9cbbf}
 #receipt,#bill{text-align:left}#receipt{border-top:1px dashed #c4cac5;margin-top:16px;padding-top:10px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#173d32;color:#fff;padding:14px 24px;border-radius:14px;z-index:5;max-width:94%}
 @media(max-width:1050px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:minmax(0,1fr) 295px;gap:15px}.card svg{height:136px}}
@@ -51,7 +51,7 @@ select{width:100%;padding:8px;margin-top:5px;border:1px solid var(--edge);border
  .title{flex-wrap:wrap;gap:7px}.title h1{font-size:23px}#suggest,#home{padding:8px;font-size:14px}
  #grid{gap:10px}.card svg{height:107px}.card .copy{padding:10px}.card strong{font-size:15px}
  #basket{position:static;margin:18px auto 65px}#jump{position:fixed;bottom:10px;left:4%;width:92%;box-shadow:0 4px 14px #142e2440}
- #toast{bottom:65px;width:max-content}#ticket{padding:24px 15px}#admin{font-size:13px}nav button{font-size:14px}dialog{padding:20px}
+ #toast{bottom:65px;width:max-content}#ticket{padding:24px 15px}nav button{font-size:14px}dialog{padding:20px}
 }
 @media(min-width:761px){#jump{display:none}}
 @media print{header,#ticket>*:not(#receipt){display:none}#ticket{border:0;margin:0;padding:0}}

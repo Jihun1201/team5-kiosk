@@ -11,7 +11,6 @@
 <header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h23v11a11.5 11.5 0 0 1-23 0Zm23 2h3a6 6 0 0 1 0 12h-3M3 36h29M11 3v4m7-4v4"/></svg>오후커피</div>
 <span class="sub">오후커피 5호점</span><button id="home" hidden>처음으로</button>
-<a id="admin" href="/admin" target="_blank" rel="noopener">관리자 ↗</a>
 </div>
 <div class="wrap preferences" role="group" aria-label="이용 환경 설정">
 <div class="languages"><button id="ko" lang="ko" aria-pressed="true">한국어</button><button id="en" lang="en" aria-pressed="false">English</button></div>
@@ -48,10 +47,11 @@
 <section id="ticket" hidden>
 <small>OHU COFFEE &nbsp; / &nbsp; <span>모의 결제 완료</span></small>
 <h1>주문번호 <strong id="num"></strong></h1>
-<h2 id="progress"></h2><p id="ahead" role="status"></p><button id="check">상태 새로고침</button>
+<p id="slip"></p>
+<h2 id="progress"></h2><p id="ahead" role="status"></p>
 <hr><h3>영수증을 받으시겠어요?</h3>
 <div class="choices"><button id="yes">예, 영수증 보기</button><button id="no">아니요</button></div>
-<div id="receipt" hidden></div><button class="primary" id="again">새 주문 시작</button>
+<div id="receipt" hidden></div><button class="primary" id="again">새 주문 시작</button><p id="back"></p>
 </section>
 </main>
 <dialog id="options"><form id="pick">

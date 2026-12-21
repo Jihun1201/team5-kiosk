@@ -1,6 +1,7 @@
 'use strict';
 const money=n=>n.toLocaleString('ko-KR')+'원';
 const field=name=>$('#editMenu').elements.namedItem(name);
+const keywordBoxes=[...$('#editMenu').querySelectorAll('[name=keyword]')];
 const flags=['hot','large','cookie','sold'];
 const buttons=[...$('#sections').children];
 const catalogChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('kiosk-menu'):null;
@@ -23,7 +24,6 @@ const MenuAdminView={
       const items=await (await request('menu')).json();
       if(v!==this.version)return;
       this.list=items;
-      $('#categories').replaceChildren(...[...new Set(items.map(m=>m.category))].map(c=>new Option(c,c)));
       this.draw(); $('#menuNote').textContent=note;
     } catch(e) { if(v===this.version)$('#menuNote').textContent=message(e); }
   },
@@ -33,7 +33,7 @@ const MenuAdminView={
     for(const m of this.list) {
       if(!(m.name+' '+m.category).toLowerCase().includes(q))continue;
       const row=tbody.insertRow(), label=row.insertCell();
-      label.textContent=m.name;small(label,m.category+' · #'+m.id);
+      label.textContent=m.name;small(label,m.category+' · #'+m.id+(m.en?' · '+m.en:''));
       row.insertCell().textContent=money(m.price);
       const opts=row.insertCell();
       opts.textContent=[m.hot?'아이스·핫':'아이스',m.large?'라지':'',m.cookie?'쿠키 세트':''].filter(Boolean).join(' / ');
@@ -59,10 +59,14 @@ const MenuAdminView={
     $('#editTitle').textContent=m?'메뉴 수정':'메뉴 등록';
     $('#editError').textContent='';
     if(m) {
-      for(const k of ['name','category','price'])field(k).value=m[k];
-      field('keywords').value=m.keywords.join(', ');
+      for(const k of ['name','en','category','price'])field(k).value=m[k];
+      for(const box of keywordBoxes)box.checked=m.keywords.includes(box.value);
+      for(const radio of field('color'))radio.checked=radio.value===m.color;
       for(const k of flags)field(k).checked=m[k];
     }
+    const keep=Boolean(m&&!m.color);
+    for(const radio of field('color'))radio.required=!keep;
+    $('#colorNote').textContent=keep?'(고르지 않으면 지금 그림을 그대로 써요)':'(하나 선택)';
     field('price').oninput();$('#editor').showModal();
   },
   async save(m,remove=false) {
@@ -95,10 +99,11 @@ field('price').oninput=()=>{
 $('#editMenu').onsubmit=e=>{
   e.preventDefault();
   const m={...MenuAdminView.edit};
-  for(const k of ['name','category','keywords','price'])m[k]=field(k).value.trim();
+  for(const k of ['name','en','category','price','color'])m[k]=field(k).value.trim();
+  m.keywords=keywordBoxes.filter(box=>box.checked).map(box=>box.value);
   for(const k of flags)m[k]=field(k).checked;
-  if(!m.name||!m.category||m.category==='전체'||m.keywords.split(',').some(k=>!k.trim())){
-    $('#editError').textContent='이름, 분류와 키워드를 빠짐없이 입력하세요. 전체는 분류로 사용할 수 없습니다.';return;
+  if(!m.name||!m.en||!m.category||!m.keywords.length){
+    $('#editError').textContent='이름과 영어 이름을 입력하고 카테고리와 키워드를 고르세요.';return;
   }
   MenuAdminView.save(m);
 };
@@ -167,15 +172,3 @@ document.addEventListener('admin-reset',()=>{
   MenuAdminView.version++;MenuAdminView.list=[];$('#findMenu').value='';
   SalesView.reset();SalesView.toggle(false);selectPane('ordersPane');
 });
-
-window.name = 'kiosk-admin';
-const shopLink = [...document.querySelectorAll('a')].find(a => a.getAttribute('href') === '/' || a.getAttribute('href') === '/order');
-if (shopLink) {
-    shopLink.removeAttribute('rel');
-    shopLink.target = 'kiosk-shop';
-    shopLink.addEventListener('click', (e) => {
-        e.preventDefault();
-        const win = window.open('/', 'kiosk-shop');
-        if (win) win.focus();
-    });
-}

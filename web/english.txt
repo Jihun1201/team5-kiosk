@@ -3,7 +3,6 @@
 오후커피|Ohu Coffee
 오후커피 5호점|Store 05
 처음으로|Start over
-관리자 ↗|Staff ↗
 어디에서|How would you
 즐기시겠어요?|like your order?
 매장 이용 또는 포장을 선택해 주세요.|Choose dine-in or takeaway to start.
@@ -23,7 +22,6 @@
 결제하기|Checkout
 모의 결제 완료|Test payment approved
 주문번호|Order number
-상태 새로고침|Refresh status
 영수증을 받으시겠어요?|Would you like a receipt?
 예, 영수증 보기|Yes, show receipt
 아니요|No
@@ -124,16 +122,13 @@
 승인 요청 중입니다.|Requesting approval…
 오후커피 · 모의 영수증|Ohu Coffee · Test receipt
 영수증 인쇄|Print receipt
-준비 완료 · 음료를 받아 주세요|Ready for pickup
-음료를 준비하고 있어요|Preparing your drinks
 주문이 접수됐어요|Order received
 앞선 주문 {0}건 · 대기 음료 {1}잔|Orders ahead: {0} · Drinks ahead: {1}
-대기 현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.|Could not load order status. Try again soon.
 변경된 메뉴를 장바구니에서 뺐습니다. 다시 선택해 주세요.|Updated items were removed. Please select them again.
 옵션이 변경되었습니다. 다시 선택해 주세요.|Options changed. Please choose again.
 최신 메뉴로 갱신했습니다.|Menu updated.
 현재 주문을 취소하고 처음으로 돌아갈까요?|Cancel this order and start over?
-영수증을 발급하지 않았습니다.|No receipt issued.
+주문번호표가 출력됐어요. 번호표를 챙겨 주세요.|Your order number slip has been printed. Please take it with you.
 {0}초 후 처음 화면으로 돌아갑니다.|Returning to start in {0} seconds.
 서버 연결을 확인하고 다시 시도해 주세요.|Check your connection and try again.
 입력값을 확인해 주세요.|Check the details and try again.

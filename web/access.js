@@ -2,8 +2,14 @@
 // 보이는 문구와 발화 언어만 변경한다. 메뉴 ID, 옵션 코드와 서버의 한국어 값은 그대로 유지한다.
 const baseLanguage={language:'ko',speech:'ko-KR',words:{}};
 let pack=baseLanguage;
+// 쉬운 모드의 한국어 화면과 음성에만 쓰는 말이다. 서버로 보내는 값과 관리자 화면은 바뀌지 않는다.
+const easyWords={'아이스':'차갑게','핫':'뜨겁게','레귤러':'보통','라지':'크게','라지 +700원':'크게 +700원',
+  '단품':'음료만','쿠키 세트':'쿠키 함께','쿠키 세트 +1,500원':'쿠키 함께 +1,500원',
+  '라떼':'우유 음료','에이드':'과일 탄산음료','스무디':'과일 얼음음료',
+  'ICE / HOT':'차갑게 · 뜨겁게 가능','ICE ONLY':'차갑게만 가능'};
 function t(text,...values) {
-  const phrase=Object.hasOwn(pack.words,text)?pack.words[text]:text;
+  const words=SettingsView.easy&&pack.language==='ko'?easyWords:pack.words;
+  const phrase=Object.hasOwn(words,text)?words[text]:text;
   return values.length?phrase.replace(/\{(\d+)\}/g,(_,i)=>String(values[i])):phrase;
 }
 const translateOptions=s=>s.split(' · ').map(x=>t(x)).join(' · ');
@@ -48,7 +54,7 @@ const VoiceGuide={
       $('#add').textContent,t('옵션과 수량을 선택한 뒤 담기를 눌러 주세요.')].join('. '));
     if($('#pay').open)return this.say([$('#bill').innerText,$('#failure').textContent,
       t('주문을 확인하고 결제 수단을 선택해 주세요.')].join('. '));
-    if(!$('#ticket').hidden)return this.say([t('주문번호'),$('#num').textContent,$('#progress').textContent,
+    if(!$('#ticket').hidden)return this.say([t('주문번호'),$('#num').textContent,$('#slip').textContent.replace(/\.$/,''),$('#progress').textContent,
       $('#ahead').textContent,$('#receipt').hidden?t('영수증을 받으시겠어요?'):$('#receipt').innerText].join('. '));
     if(!$('#welcome').hidden)return this.say(t('매장 이용 또는 포장을 선택해 주세요.'));
     const prompt=$('#finder').hidden?t('음료를 선택하거나 취향으로 추천받기를 눌러 주세요.'):
@@ -84,7 +90,7 @@ const SettingsView={
   },
   setEasy(enabled) {
     this.easy=enabled;document.body.classList.toggle('easy',enabled);
-    this.updateSwitch('#easy',enabled);
+    this.apply();
     VoiceGuide.say(t(enabled?'큰 글씨와 높은 대비로 표시합니다.':'일반 화면으로 돌아갑니다.'));
   },
   async selectLanguage(code) {

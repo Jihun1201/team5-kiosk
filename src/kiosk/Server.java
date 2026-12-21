@@ -184,6 +184,8 @@ public final class Server implements AutoCloseable {
         db.initialize();
         var server = new Server(db, port, Clock.systemUTC());
         Runtime.getRuntime().addShutdownHook(new Thread(server::close));
-        System.out.println(server.url() + "   (Ctrl+C to stop)");
+        System.out.println("손님 화면:   " + server.url());
+        System.out.println("관리자 화면: " + server.url() + "/admin");
+        System.out.println("(종료: Ctrl+C)");
     }
 }

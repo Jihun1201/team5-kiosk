@@ -6,6 +6,10 @@ import java.time.LocalDateTime;
 
 /** 주문 데이터 접근. 화면에서 읽었던 상태를 갱신 조건으로 사용한다. */
 public record OrderDao(Database db) {
+    /** 품목 상세가 없는 초기 시연 주문 101~107번의 메뉴 번호이다. */
+    static final String SAMPLE_ITEMS =
+            "(VALUES (101,1),(102,3),(103,6),(104,2),(105,9),(106,1),(107,12)) m(order_id,menu_id)";
+
     /** 기존 시연 주문과 새 결제 상세의 음료별 판매 잔 수를 중복 없이 합산한다. */
     public Map<Integer,Integer> findSalesByMenuIds(List<Integer> ids) throws SQLException {
         var result = new HashMap<Integer,Integer>();
@@ -14,8 +18,8 @@ public record OrderDao(Database db) {
                   SELECT menu_id, qty FROM order_items
                   UNION ALL
                   SELECT m.menu_id, o.quantity FROM orders o JOIN
-                    (VALUES (101,1),(102,3),(103,6),(104,2),(105,9),(106,1),(107,12))
-                    m(order_id,menu_id) ON m.order_id=o.order_id WHERE o.ticket IS NULL
+                """+SAMPLE_ITEMS+"""
+                   ON m.order_id=o.order_id WHERE o.ticket IS NULL
                 ) totals GROUP BY menu_id""")) {
             while(rs.next()) if(ids.contains(rs.getInt(1))) result.put(rs.getInt(1),rs.getInt(2));
         }
