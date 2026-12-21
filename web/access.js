@@ -54,7 +54,7 @@ const VoiceGuide={
       $('#add').textContent,t('옵션과 수량을 선택한 뒤 담기를 눌러 주세요.')].join('. '));
     if($('#pay').open)return this.say([$('#bill').innerText,$('#failure').textContent,
       t('주문을 확인하고 결제 수단을 선택해 주세요.')].join('. '));
-    if(!$('#ticket').hidden)return this.say([t('주문번호'),$('#num').textContent,$('#progress').textContent,
+    if(!$('#ticket').hidden)return this.say([t('주문번호'),$('#num').textContent,$('#slip').textContent.replace(/\.$/,''),$('#progress').textContent,
       $('#ahead').textContent,$('#receipt').hidden?t('영수증을 받으시겠어요?'):$('#receipt').innerText].join('. '));
     if(!$('#welcome').hidden)return this.say(t('매장 이용 또는 포장을 선택해 주세요.'));
     const prompt=$('#finder').hidden?t('음료를 선택하거나 취향으로 추천받기를 눌러 주세요.'):

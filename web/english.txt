@@ -128,7 +128,7 @@
 옵션이 변경되었습니다. 다시 선택해 주세요.|Options changed. Please choose again.
 최신 메뉴로 갱신했습니다.|Menu updated.
 현재 주문을 취소하고 처음으로 돌아갈까요?|Cancel this order and start over?
-영수증을 발급하지 않았습니다.|No receipt issued.
+주문번호표가 출력됐어요. 번호표를 챙겨 주세요.|Your order number slip has been printed. Please take it with you.
 {0}초 후 처음 화면으로 돌아갑니다.|Returning to start in {0} seconds.
 서버 연결을 확인하고 다시 시도해 주세요.|Check your connection and try again.
 입력값을 확인해 주세요.|Check the details and try again.

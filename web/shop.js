@@ -233,6 +233,8 @@ const TicketView = {
         $('#receipt').innerHTML = '<h2>' + t('오후커피 · 모의 영수증') + ' #' + ticket.id + '</h2><p>' + t(ticket.type) + ' · ' +
             t(ticket.method === 'card' ? '신용·체크카드' : '간편결제') + '</p>' + bill(ticket.items, ticket.total) + '<button id="print">' + t('영수증 인쇄') + '</button>';
         $('#print').onclick = () => { window.print(); lastAction = Date.now(); };
+        // 실제 매장처럼 주문번호표는 항상 출력된 것으로 안내하고, 영수증만 손님이 고른다.
+        $('#slip').textContent = t('주문번호표가 출력됐어요. 번호표를 챙겨 주세요.');
         $('#progress').textContent = t('주문이 접수됐어요');
         $('#ahead').textContent = t('앞선 주문 {0}건 · 대기 음료 {1}잔', ticket.ahead, ticket.cups);
     }
@@ -293,7 +295,7 @@ $('#confirm').onclick = () => PaymentView.pay();
 $('#pay').oncancel = e => { if (state.busy) e.preventDefault(); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { b.closest('dialog').close(); VoiceGuide.repeat(); });
 $('#yes').onclick = () => { $('#receipt').hidden = false; VoiceGuide.repeat(); };
-$('#no').onclick = () => { $('#receipt').hidden = true; toast(t('영수증을 발급하지 않았습니다.')); };
+$('#no').onclick = () => location.reload();
 $('#again').onclick = () => location.reload();
 for (const event of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(event, () => {
     if (!$('#timeout').open) lastAction = Date.now();
