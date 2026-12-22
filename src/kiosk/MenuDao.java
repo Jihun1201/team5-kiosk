@@ -3,9 +3,18 @@ package kiosk;
 import java.sql.*;
 import java.util.*;
 
-/** H2의 메뉴와 추천 키워드를 같은 스냅샷으로 읽는다. */
+/**
+ * H2의 메뉴를 조회하고 등록, 수정, 삭제한다. 추천 키워드는 메뉴와 함께 읽는다.
+ *
+ * @param db 연결을 제공하는 데이터베이스
+ */
 public record MenuDao(Database db) {
-    /** 품절 메뉴도 표시할 수 있도록 모든 메뉴를 ID 순서로 반환한다. */
+    /**
+     * 삭제한 메뉴를 빼고 ID 순서로 반환한다. 품절 메뉴는 화면에 표시할 수 있도록 포함한다.
+     *
+     * @return 메뉴 목록
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
+     */
     public List<MenuDto> findAllMenus() throws SQLException {
         try (var c=db.open(); var st=c.createStatement();
              var rs=st.executeQuery("SELECT * FROM menus WHERE NOT deleted ORDER BY menu_id")) {
@@ -18,7 +27,13 @@ public record MenuDao(Database db) {
         }
     }
 
-    /** 등록은 새 번호, 수정은 읽었던 버전과 일치하는 행에만 적용한다. */
+    /**
+     * 등록은 새 번호, 수정은 읽었던 버전과 일치하는 행에만 적용한다.
+     *
+     * @param menu 저장할 메뉴. 번호가 0이면 새로 등록한다
+     * @return 저장했으면 true, 이름이 겹치거나 버전이 다르면 false
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
+     */
     public boolean save(MenuDto menu) throws SQLException {
         boolean create=menu.menuId()==0;
         String sql=create ? """
@@ -46,6 +61,11 @@ public record MenuDao(Database db) {
     /**
      * 접수·준비중 주문에 포함된 메뉴는 삭제하지 않고 false를 반환한다.
      * 주문 상세의 외래키를 보존하고 기존 이름을 새 메뉴에 다시 사용할 수 있게 한다.
+     *
+     * @param id 메뉴 번호
+     * @param rev 화면에서 읽었던 메뉴 버전
+     * @return 삭제했으면 true
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
      */
     public boolean delete(int id,int rev) throws SQLException {
         try (var c=db.open(); var ps=c.prepareStatement("""
