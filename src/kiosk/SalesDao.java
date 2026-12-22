@@ -4,9 +4,21 @@ import java.sql.*;
 import java.time.*;
 import java.util.*;
 
-/** 매장 로컬 시각과 결제 당시의 품목 단가로 매출을 집계한다. */
+/**
+ * 매장 로컬 시각과 결제 당시의 품목 단가로 매출을 집계한다.
+ *
+ * @param db 연결을 제공하는 데이터베이스
+ */
 public record SalesDao(Database db) {
-    /** 이름이 바뀐 동일 메뉴는 한 행으로 합치고 기간 내 마지막 판매명을 사용한다. */
+    /**
+     * 이름이 바뀐 동일 메뉴는 한 행으로 합치고 기간 내 마지막 판매명을 사용한다.
+     *
+     * @param period 집계 단위(day 또는 month)
+     * @param date 조회할 날짜 또는 연월
+     * @return 주문 건수, 잔 수, 매출, 메뉴별 판매를 담은 JSON
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
+     * @throws IllegalArgumentException 집계 단위나 날짜가 잘못된 경우
+     */
     public String summary(String period,String date) throws SQLException {
         Json.require("day".equals(period) || "month".equals(period));
         boolean day=period.equals("day");

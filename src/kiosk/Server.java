@@ -11,24 +11,50 @@ import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-/** 로컬 실습 서버. 정적 파일을 제한하고 주문 API 앞에서 세션을 검사한다. */
+/** 로컬 실습 서버. 정해진 정적 파일만 제공하고 관리자 API는 세션을 검사한 뒤 처리한다. */
 public final class Server implements AutoCloseable {
+    /**
+     * 로그인한 관리자의 세션.
+     *
+     * @param id 관리자 아이디
+     * @param expires 만료 시각
+     */
     private record Session(String id, Instant expires) {}
+    /** 세션 토큰별 로그인 정보. */
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
+    /** 요청을 처리하는 스레드 4개. */
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
+    /** 이 컴퓨터에서만 접속할 수 있는 HTTP 서버. */
     private final HttpServer http;
+    /** 관리자 로그인 검사. */
     private final AdminAuthController auth;
+    /** 주문 조회와 상태 변경. */
     private final OrderController orders;
+    /** 세션 만료를 계산하는 시계. 시험에서는 바꿔 넣는다. */
     private final Clock clock;
+    /** 메뉴 조회. */
     private final MenuDao menus;
+    /** 손님 화면 언어팩. */
     private final LanguagePack languages;
+    /** 점주 메뉴 관리. */
     private final MenuAdminController menuAdmin;
+    /** 매출 집계. */
     private final SalesDao sales;
+    /** 음료 추천. */
     private final RecommendController recommend;
+    /** 결제와 주문 저장. */
     private final CheckoutController checkout;
+    /** 모의 결제 API. */
     private final MockPaymentApi payment;
 
-    /** 포트 0을 주면 통합 시험용 빈 포트를 배정한다. */
+    /**
+     * 포트 0을 주면 통합 시험용 빈 포트를 배정한다.
+     *
+     * @param db 사용할 데이터베이스
+     * @param port 접속 포트
+     * @param clock 세션 만료에 쓰는 시계
+     * @throws IOException 언어팩을 읽지 못하거나 서버를 열지 못한 경우
+     */
     public Server(Database db, int port, Clock clock) throws IOException {
         languages=LanguagePack.load();
         this.clock = clock;
@@ -46,11 +72,25 @@ public final class Server implements AutoCloseable {
         http.start();
     }
 
-    /** 브라우저 접속 주소. */
+    /**
+     * 브라우저 접속 주소.
+     *
+     * @return 포트를 포함한 주소
+     */
     public String url() { return "http://127.0.0.1:" + http.getAddress().getPort(); }
 
+    /** 웹 서버와 결제 서버 및 스레드를 정리한다. */
     @Override public void close() { http.stop(0); payment.close(); pool.shutdownNow(); }
 
+    /**
+     * 본문과 형식을 지정해 응답한다.
+     *
+     * @param x HTTP 요청과 응답
+     * @param code 상태 코드
+     * @param type 본문 형식
+     * @param body 응답 본문
+     * @throws IOException 응답을 보내지 못한 경우
+     */
     private static void send(HttpExchange x, int code, String type, String body) throws IOException {
         byte[] bytes = body.getBytes(UTF_8);
         x.getResponseHeaders().set("Content-Type", type + "; charset=UTF-8");
@@ -58,10 +98,24 @@ public final class Server implements AutoCloseable {
         x.getResponseBody().write(bytes);
     }
 
+    /**
+     * 안내 문구를 일반 텍스트로 응답한다.
+     *
+     * @param x HTTP 요청과 응답
+     * @param code 상태 코드
+     * @param text 안내 문구
+     * @throws IOException 응답을 보내지 못한 경우
+     */
     private static void reply(HttpExchange x, int code, String text) throws IOException {
         send(x, code, "text/plain", text);
     }
 
+    /**
+     * 모든 요청에 보안 헤더를 붙이고 예외를 상태 코드로 바꾼다. 입력 오류는 400, 저장소 오류는 500이다.
+     *
+     * @param x HTTP 요청과 응답
+     * @throws IOException 응답을 보내지 못한 경우
+     */
     private void handle(HttpExchange x) throws IOException {
         try {
             var h = x.getResponseHeaders();
@@ -77,6 +131,13 @@ public final class Server implements AutoCloseable {
         } finally { x.close(); }
     }
 
+    /**
+     * 주소와 요청 방식에 따라 기능을 호출한다. 손님 기능과 로그인 및 로그아웃은 바로 처리하고 나머지 관리자 기능은 세션을 확인한 뒤 처리한다.
+     *
+     * @param x HTTP 요청과 응답
+     * @throws IOException 요청을 읽거나 응답하지 못한 경우
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
+     */
     private void route(HttpExchange x) throws IOException, SQLException {
         String path = x.getRequestURI().getPath();
         boolean post = x.getRequestMethod().equals("POST");
@@ -169,6 +230,12 @@ public final class Server implements AutoCloseable {
         } else reply(x, 404, "경로를 확인해 주세요.");
     }
 
+    /**
+     * 주문 하나를 관리자 화면에 보낼 JSON으로 바꾼다.
+     *
+     * @param o 주문
+     * @return 주문 JSON 객체
+     */
     private static String json(OrderDto o) {
         String menu = o.menu().replace("\\", "\\\\").replace("\"", "\\\"").replaceAll("\\p{Cntrl}", " ");
         return """
@@ -177,7 +244,12 @@ public final class Server implements AutoCloseable {
                 o.total(),Json.q(o.method()),o.itemsJson());
     }
 
-    /** 프로젝트 루트에서 실행한다. 선택 인자는 포트 번호이다. */
+    /**
+     * 프로젝트 루트에서 실행한다. 선택 인자는 포트 번호이다.
+     *
+     * @param args 첫 번째 값은 포트 번호. 없으면 8085
+     * @throws Exception 데이터베이스나 서버를 시작하지 못한 경우
+     */
     public static void main(String[] args) throws Exception {
         int port = args.length == 0 ? 8085 : Integer.parseInt(args[0]);
         var db = new Database("jdbc:h2:./data/kiosk;DB_CLOSE_DELAY=-1");

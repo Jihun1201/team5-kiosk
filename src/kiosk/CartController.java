@@ -3,9 +3,20 @@ package kiosk;
 import java.sql.SQLException;
 import java.util.*;
 
-/** 장바구니 요청을 검증한다. 단가는 브라우저에서 받지 않고 서버가 산정한다. */
+/**
+ * 장바구니 요청을 검증한다. 단가는 브라우저에서 받지 않고 서버가 산정한다.
+ *
+ * @param menus 현재 메뉴를 읽는 객체
+ */
 public record CartController(MenuDao menus) {
-    /** 한 행은 메뉴 ID, 수량, 온도, 크기, 쿠키 세트 여부, 메뉴 버전 순이다. 기존 5열 요청도 지원한다. */
+    /**
+     * 한 행은 메뉴 ID, 수량, 온도, 크기, 쿠키 세트 여부, 메뉴 버전 순이다. 기존 5열 요청도 지원한다.
+     *
+     * @param items 세미콜론으로 구분한 장바구니 행
+     * @return 이름과 옵션 및 단가를 서버가 확정한 품목 목록
+     * @throws SQLException 데이터베이스 처리에 실패한 경우
+     * @throws IllegalArgumentException 품절, 허용하지 않는 옵션이나 수량, 중복된 행, 바뀐 메뉴 버전, 30행을 넘는 요청인 경우
+     */
     public List<CartItemDto> validate(String items) throws SQLException {
         var rows=items.split(";",-1);
         Json.require(rows.length<=30);
